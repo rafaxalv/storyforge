@@ -15,6 +15,7 @@ import { emptyDoc } from "@/shared/rich-text";
 import type { Actor } from "../auth/actor";
 import { getDb } from "../db/client";
 import { book, bookLanguage, concept, standingRule, user } from "../db/schema";
+import { queueBookFilesPurge } from "../library/files";
 import { log } from "../log";
 import {
   BookValidationError,
@@ -238,6 +239,8 @@ export async function deleteBook(
   await getDb()
     .delete(book)
     .where(and(eq(book.id, owned.id), eq(book.ownerId, actor.userId)));
+  // Its uploaded files go in a retried job; the daily sweep catches anything left.
+  await queueBookFilesPurge(owned.ownerId, owned.id);
   booksLog().info(
     { event: "book.deleted", userId: actor.userId, bookId: owned.id },
     "book deleted",

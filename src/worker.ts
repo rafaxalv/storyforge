@@ -1,11 +1,19 @@
 import { PgBoss } from "pg-boss";
+import { z } from "zod";
 import { registerBooksPurge } from "@/server/books/purge";
+import { purgeBookFiles, sweepOrphanFiles } from "@/server/library/files";
 import { requestContext } from "@/server/context";
 import { QUEUES } from "@/server/jobs/names";
 import { PurgePayload, runPurge } from "@/server/jobs/purge";
 import { ensureQueues } from "@/server/jobs/queue";
 import { log } from "@/server/log";
 import { onShutdown, startProcess } from "@/server/startup";
+
+const BookFilesPayload = z.object({
+  userId: z.string().min(1),
+  bookId: z.uuid(),
+  requestId: z.string().optional(),
+});
 
 /** Worker role: runs background jobs from the pg-boss queue. */
 async function main(): Promise<void> {
@@ -37,6 +45,20 @@ async function main(): Promise<void> {
       runPurge(userId),
     );
   });
+
+  await boss.work(QUEUES.libraryFilesPurge, async ([job]) => {
+    if (!job) return;
+    const { userId, bookId, requestId } = BookFilesPayload.parse(job.data);
+    await requestContext.run({ requestId: requestId ?? job.id, jobId: job.id }, () =>
+      purgeBookFiles(userId, bookId),
+    );
+  });
+  await boss.work(QUEUES.libraryFilesSweep, async ([job]) => {
+    if (!job) return;
+    await requestContext.run({ requestId: job.id, jobId: job.id }, () => sweepOrphanFiles());
+  });
+  // Daily at 03:17 UTC: files whose document is gone.
+  await boss.schedule(QUEUES.libraryFilesSweep, "17 3 * * *");
 
   logger.info({ event: "worker.ready", queues: Object.values(QUEUES) }, "worker ready for jobs");
 

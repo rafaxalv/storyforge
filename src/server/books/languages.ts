@@ -4,6 +4,7 @@ import { LIMITS, LanguageCode, LanguageName, MoveDirection, moveWithin } from "@
 import type { Actor } from "../auth/actor";
 import { NotFound } from "../auth/actor";
 import { bookLanguage, chapter, part } from "../db/schema";
+import { stripLexiconLanguage } from "../library/lexicon";
 import {
   BookValidationError,
   booksLog,
@@ -140,6 +141,7 @@ export async function removeLanguage(
         "Pick another written-first language before removing this one.",
       );
     await tx.delete(bookLanguage).where(eq(bookLanguage.id, lang.id));
+    const lexiconStripped = await stripLexiconLanguage(tx, owned.id, lang.code);
     const stripped = await Promise.all(
       [part, chapter].map((t) =>
         tx
@@ -161,6 +163,7 @@ export async function removeLanguage(
         bookId: owned.id,
         code: lang.code,
         titlesStripped: stripped.reduce((n, rows) => n + rows.length, 0),
+        lexiconStripped,
       },
       "language removed",
     );
