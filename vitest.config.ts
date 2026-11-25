@@ -21,6 +21,10 @@ const shared = {
   GOOGLE_CLIENT_SECRET: "",
   EMAIL_TRANSPORT: "outbox",
   MAIL_OUTBOX_DIR: join(tmpdir(), `storyforge-outbox-${process.pid}`),
+  // Uploaded files go to a temporary folder (the fs driver); the s3 driver has its own test.
+  STORAGE_DRIVER: "fs",
+  STORAGE_DIR: join(tmpdir(), `storyforge-storage-${process.pid}`),
+  UPLOAD_QUOTA_MB: "1024",
 };
 
 export default defineConfig({

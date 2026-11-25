@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { ZodError } from "zod";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { closeQueue } from "@/server/jobs/queue";
 import {
   createBook,
   deleteBook,
@@ -19,6 +20,9 @@ import { captureLogs } from "../helpers";
 import { makeAuthor, makeBook, rejects, resetBooks } from "./book-helpers";
 import { addRule } from "@/server/books/rules";
 import { createChapter, createPart } from "@/server/books/structure";
+
+// deleteBook queues the book-files purge job; stop the sender when done.
+afterAll(closeQueue);
 
 const profile = (over: Record<string, unknown> = {}) => ({
   title: "The Crossing",
