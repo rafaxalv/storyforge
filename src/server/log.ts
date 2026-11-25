@@ -17,6 +17,9 @@ export const REDACT_PATHS = [
   "*.apiKey",
   "*.password",
   "*.ANTHROPIC_API_KEY",
+  "*.S3_SECRET_ACCESS_KEY",
+  "*.secretAccessKey",
+  "*.credentials",
   "apiKey",
   "password",
 ];

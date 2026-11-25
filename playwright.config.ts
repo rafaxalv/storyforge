@@ -1,11 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 import { loadEnv } from "./src/server/env";
+import { E2E_BUCKET } from "./tests/e2e/s3-bucket";
 import { SMTP_PORT } from "./tests/e2e/smtp-sink";
+import { s3TestConfig } from "./tests/s3-test";
 
 // Locally the test database URL comes from the .env files; in CI it is set in the workflow.
 loadEnv();
 
 const PORT = 3200;
+const s3 = s3TestConfig(E2E_BUCKET);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
@@ -15,7 +18,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
-  globalSetup: "./tests/e2e/smtp-sink.ts",
+  globalSetup: ["./tests/e2e/smtp-sink.ts", "./tests/e2e/s3-bucket.ts"],
   use: { baseURL: BASE_URL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
@@ -43,6 +46,14 @@ export default defineConfig({
       EMAIL_TRANSPORT: "smtp",
       SMTP_URL: `smtp://127.0.0.1:${SMTP_PORT}`,
       MAIL_FROM: "storyforge <no-reply@example.com>",
+      // Production refuses the fs driver, so e2e stores files in the S3-compatible test server.
+      STORAGE_DRIVER: "s3",
+      S3_ENDPOINT: s3.endpoint,
+      S3_REGION: s3.region,
+      S3_BUCKET: s3.bucket,
+      S3_ACCESS_KEY_ID: s3.accessKeyId,
+      S3_SECRET_ACCESS_KEY: s3.secretAccessKey,
+      S3_FORCE_PATH_STYLE: "true",
     },
   },
 });

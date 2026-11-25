@@ -1,5 +1,5 @@
 # Local development services. Dev-only credentials come from .env (see .env.example).
-# Ports bind to 127.0.0.1 only. Object storage is added in E03 (private library).
+# Ports bind to 127.0.0.1 only.
 services:
   postgres:
     # postgres:16-alpine, pinned by digest
@@ -20,5 +20,19 @@ services:
       retries: 10
     restart: unless-stopped
 
+  s3:
+    # An S3-compatible server for the s3 storage driver's tests and the e2e run (E03).
+    # Development stores files on disk by default (STORAGE_DRIVER=fs); production uses a
+    # real bucket. No identities are configured, so it accepts any test credentials.
+    # chrislusf/seaweedfs:4.53, pinned by digest
+    image: chrislusf/seaweedfs:4.53@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    command: ["server", "-s3", "-dir=/data", "-master.volumeSizeLimitMB=64", "-volume.max=20"]
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - s3-data:/data
+    restart: unless-stopped
+
 volumes:
   postgres-data:
+  s3-data:

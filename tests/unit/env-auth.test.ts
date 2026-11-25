@@ -46,13 +46,21 @@ describe("auth and email environment rules", () => {
   });
 
   it("refuses console and outbox transports, and a missing public URL, in production", () => {
-    const prod = { ...base, NODE_ENV: "production", BETTER_AUTH_URL: "https://storyforge.example" };
+    const prod = {
+      ...base,
+      NODE_ENV: "production",
+      BETTER_AUTH_URL: "https://storyforge.example",
+      STORAGE_DRIVER: "s3",
+      S3_BUCKET: "b",
+      S3_ACCESS_KEY_ID: "i",
+      S3_SECRET_ACCESS_KEY: "s",
+    };
     expect(failing({ ...prod, EMAIL_TRANSPORT: "console" })).toEqual(["EMAIL_TRANSPORT"]);
     expect(failing({ ...prod, EMAIL_TRANSPORT: "outbox" })).toEqual(["EMAIL_TRANSPORT"]);
     expect(
       failing({
-        ...base,
-        NODE_ENV: "production",
+        ...prod,
+        BETTER_AUTH_URL: "",
         EMAIL_TRANSPORT: "smtp",
         SMTP_URL: "smtps://mail.example",
       }),

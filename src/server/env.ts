@@ -43,6 +43,22 @@ const EnvSchema = z
     MAIL_OUTBOX_DIR: z.string().default("logs/outbox"),
     SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
     MAIL_FROM: z.string().default("storyforge <no-reply@localhost>"),
+
+    // --- file storage (E03) ---
+    /** `fs` keeps files on this machine (development, tests); `s3` uses an S3-compatible bucket. */
+    STORAGE_DRIVER: z.enum(["fs", "s3"]).default("fs"),
+    STORAGE_DIR: z.string().default(".storage"),
+    S3_ENDPOINT: z.url({ protocol: /^https?$/ }).optional(),
+    S3_REGION: z.string().default("auto"),
+    S3_BUCKET: z.string().optional(),
+    S3_ACCESS_KEY_ID: z.string().optional(),
+    S3_SECRET_ACCESS_KEY: z.string().optional(),
+    S3_FORCE_PATH_STYLE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    /** Upload quota per author, across all their books. */
+    UPLOAD_QUOTA_MB: z.coerce.number().int().min(1).max(1_000_000).default(1024),
   })
   .superRefine((env, ctx) => {
     const issue = (path: string, message: string) =>
@@ -59,7 +75,13 @@ const EnvSchema = z
     if (env.EMAIL_TRANSPORT === "smtp" && !env.SMTP_URL) {
       issue("SMTP_URL", "required when EMAIL_TRANSPORT=smtp");
     }
+    if (env.STORAGE_DRIVER === "s3") {
+      for (const name of ["S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"] as const)
+        if (!env[name]) issue(name, "required when STORAGE_DRIVER=s3");
+    }
     if (env.NODE_ENV === "production") {
+      // Files must outlive any one machine: production keeps them in a bucket.
+      if (env.STORAGE_DRIVER !== "s3") issue("STORAGE_DRIVER", "must be s3 in production");
       // Sign-in links are credentials: never print or file them in production.
       if (env.EMAIL_TRANSPORT !== "smtp") issue("EMAIL_TRANSPORT", "must be smtp in production");
       if (!env.BETTER_AUTH_URL) issue("BETTER_AUTH_URL", "required in production");
