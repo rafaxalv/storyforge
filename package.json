@@ -25,7 +25,9 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.10.0",
+    "@aws-sdk/client-s3": "3.1166.0",
     "@next/env": "15.5.29",
+    "@tiptap/extension-table": "3.32.3",
     "@tiptap/pm": "3.32.3",
     "@tiptap/react": "3.32.3",
     "@tiptap/starter-kit": "3.32.3",

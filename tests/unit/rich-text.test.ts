@@ -122,3 +122,81 @@ describe("book-profile: Concept is rich text with a fixed set of formats", () =>
     expect(plainText(parseRichText(doc(p(t("a")), p(t("b"))), opts))).toBe("a\n\nb");
   });
 });
+
+describe("research-library: library node set (tables and links)", () => {
+  const lib = { maxChars: 300_000, nodes: "library" as const };
+  const link = (href: unknown) =>
+    doc(p(t("x", [{ type: "link", attrs: { href, target: "_blank", rel: "x" } }])));
+  const cell = (type: string, text: string) => ({
+    type,
+    attrs: { colspan: 1, rowspan: 1, colwidth: null },
+    content: [p(t(text))],
+  });
+  const table = {
+    type: "table",
+    content: [
+      { type: "tableRow", content: [cell("tableHeader", "Year"), cell("tableHeader", "Fact")] },
+      { type: "tableRow", content: [cell("tableCell", "1835"), cell("tableCell", "Malê Revolt")] },
+    ],
+  };
+
+  it.each(["https://example.com/a?b=1#c", "http://example.com", "mailto:someone@example.com"])(
+    "keeps the link %s and drops other attributes",
+    (href) => {
+      const out = parseRichText(link(href), lib);
+      expect(out.content[0]?.content?.[0]?.marks).toEqual([{ type: "link", attrs: { href } }]);
+    },
+  );
+
+  it.each([
+    "javascript:alert(1)",
+    "JavaScript:alert(1)",
+    "java\tscript:alert(1)",
+    " javascript:alert(1)",
+    "data:text/html,<script>alert(1)</script>",
+    "vbscript:x",
+    "file:///etc/passwd",
+    "/relative/path",
+    "example.com",
+    "",
+    42,
+    "https://" + "a".repeat(2_000),
+  ])("Unsafe link: refuses %j", (href) => {
+    expect(() => parseRichText(link(href), lib)).toThrow(RichTextError);
+  });
+
+  it("keeps a table with header and body cells", () => {
+    const out = parseRichText(doc(table), lib);
+    expect(out.content[0]?.type).toBe("table");
+    expect(plainText(out)).toContain("Malê Revolt");
+  });
+
+  it.each([
+    ["a cell outside a row", doc({ type: "table", content: [cell("tableCell", "x")] })],
+    ["a row outside a table", doc({ type: "tableRow", content: [cell("tableCell", "x")] })],
+    [
+      "text directly in a cell",
+      doc({
+        type: "table",
+        content: [{ type: "tableRow", content: [{ type: "tableCell", content: [t("x")] }] }],
+      }),
+    ],
+    ["an empty table", doc({ type: "table", content: [] })],
+    [
+      "a silly colspan",
+      doc({
+        type: "table",
+        content: [
+          { type: "tableRow", content: [{ ...cell("tableCell", "x"), attrs: { colspan: 9999 } }] },
+        ],
+      }),
+    ],
+  ])("refuses %s", (_name, input) => {
+    expect(() => parseRichText(input, lib)).toThrow(RichTextError);
+  });
+
+  it("the Concept set still refuses tables and links", () => {
+    expect(() => parseRichText(doc(table), opts)).toThrow(RichTextError);
+    expect(() => parseRichText(link("https://example.com"), opts)).toThrow(RichTextError);
+  });
+});
