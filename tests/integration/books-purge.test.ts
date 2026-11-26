@@ -34,11 +34,14 @@ describe("book-profile: Account deletion removes books", () => {
 
     registerBooksPurge();
     const { lines } = captureLogs();
-    expect(await runPurge(me.userId)).toBe(1);
-    expect(lines.find((l) => l.event === "account.purge.step")).toMatchObject({
-      step: "books",
-      ok: true,
-    });
+    // Two steps: the books, then their stored files.
+    expect(await runPurge(me.userId)).toBe(2);
+    expect(
+      lines.filter((l) => l.event === "account.purge.step").map((l) => [l.step, l.ok]),
+    ).toEqual([
+      ["books", true],
+      ["files", true],
+    ]);
     expect(lines.find((l) => l.event === "books.purged")).toMatchObject({ deleted: 0 });
   });
 

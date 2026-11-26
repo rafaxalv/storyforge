@@ -160,7 +160,7 @@ describe("research-library: Another author's library", () => {
     const childCalls = calls.filter(
       ([name]) =>
         /Folder|Doc|readFile|Group|Entry|Fact|Scenario|Spot|ColourRow|LexiconEntry/.test(name) &&
-        !/^(create|list|get(ResearchIndex|BibleIndex|ColourScript))/.test(name) &&
+        !/^(create|add|list|get(ResearchIndex|BibleIndex|ColourScript))/.test(name) &&
         ![
           "createSpot",
           "listScenarios",

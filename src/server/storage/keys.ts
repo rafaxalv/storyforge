@@ -25,6 +25,14 @@ export function docIdOfKey(key: string): string | null {
   return m?.[1] ?? null;
 }
 
+/** Every stored file sits under this; only `list` accepts it (the orphan sweep). */
+export const ROOT_PREFIX = "u/";
+
+/** Like assertKey, but also accepts ROOT_PREFIX: for listing only, never for deleting. */
+export function assertListPrefix(prefix: string): void {
+  if (prefix !== ROOT_PREFIX) assertKey(prefix);
+}
+
 /** Throws unless the key (or prefix) has the shape keys.ts builds. */
 export function assertKey(key: string): void {
   if (!KEY_PATTERN.test(key)) throw new Error("invalid storage key");

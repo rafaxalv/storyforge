@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { mkdir, readdir, rm, stat, writeFile, readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { assertKey } from "./keys";
+import { assertKey, assertListPrefix } from "./keys";
 import type { Storage, StoredObject } from "./types";
 
 /**
@@ -11,8 +11,8 @@ import type { Storage, StoredObject } from "./types";
  */
 export function fsStorage(rootDir: string): Storage {
   const root = resolve(rootDir);
-  const pathOf = (key: string) => {
-    assertKey(key);
+  const pathOf = (key: string, check: (k: string) => void = assertKey) => {
+    check(key);
     const p = resolve(root, key);
     if (p !== root && !p.startsWith(root + sep)) throw new Error("invalid storage key");
     return p;
@@ -59,7 +59,7 @@ export function fsStorage(rootDir: string): Storage {
       await rm(`${p}.type`, { force: true });
     },
     async list(prefix, opts = {}) {
-      const p = pathOf(prefix);
+      const p = pathOf(prefix, assertListPrefix);
       const all = (await walk(p)).sort();
       const after = opts.after;
       const rest = after ? all.filter((k) => k > after) : all;

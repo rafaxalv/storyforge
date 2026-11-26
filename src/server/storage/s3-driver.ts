@@ -8,7 +8,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { assertKey } from "./keys";
+import { assertKey, assertListPrefix } from "./keys";
 import type { Storage, StoredObject } from "./types";
 
 export interface S3Config {
@@ -71,7 +71,7 @@ export function s3Storage(cfg: S3Config): Storage & { client: S3Client; bucket: 
       await client.send(new DeleteObjectCommand({ Bucket, Key: key }));
     },
     async list(prefix, opts = {}) {
-      assertKey(prefix);
+      assertListPrefix(prefix);
       return listPage(prefix, opts.after, opts.limit ?? 1000);
     },
     async deletePrefix(prefix) {

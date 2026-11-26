@@ -9,7 +9,7 @@ import { enqueue } from "../jobs/queue";
 import { QUEUES } from "../jobs/names";
 import { log } from "../log";
 import { getStorage } from "../storage";
-import { bookPrefix, docIdOfKey, userPrefix } from "../storage/keys";
+import { ROOT_PREFIX, bookPrefix, docIdOfKey, userPrefix } from "../storage/keys";
 
 /** Removes one file; a failure is logged and left for the sweep. */
 export async function removeStoredFile(key: string): Promise<void> {
@@ -76,7 +76,7 @@ export async function sweepOrphanFiles(
   let deleted = 0;
   let after: string | undefined;
   for (;;) {
-    const keys = await storage.list("u/", { after, limit: pageSize });
+    const keys = await storage.list(ROOT_PREFIX, { after, limit: pageSize });
     if (keys.length === 0) break;
     scanned += keys.length;
     after = keys.at(-1);

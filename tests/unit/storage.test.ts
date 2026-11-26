@@ -3,7 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { fsStorage } from "@/server/storage/fs-driver";
-import { assertKey, bookPrefix, docIdOfKey, researchKey, userPrefix } from "@/server/storage/keys";
+import {
+  ROOT_PREFIX,
+  assertKey,
+  bookPrefix,
+  docIdOfKey,
+  researchKey,
+  userPrefix,
+} from "@/server/storage/keys";
 import {
   cleanFileName,
   contentDisposition,
@@ -99,6 +106,9 @@ describe("fs driver", () => {
     got?.body.destroy();
     expect(await readFile(join(dir, k2), "utf8")).toBe("GIF89a");
     expect(await s.list(userPrefix("u1"))).toEqual([k1, k2].sort());
+    expect(await s.list(ROOT_PREFIX)).toEqual([k1, k2].sort());
+    await expect(s.deletePrefix(ROOT_PREFIX)).rejects.toThrow("invalid storage key");
+    await expect(s.list("u")).rejects.toThrow("invalid storage key");
     expect(await s.list(userPrefix("u1"), { after: [k1, k2].sort()[0], limit: 5 })).toEqual([
       [k1, k2].sort()[1],
     ]);
