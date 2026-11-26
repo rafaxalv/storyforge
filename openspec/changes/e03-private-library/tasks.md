@@ -1,6 +1,6 @@
 ## 1. Foundations
 
-- [ ] 1.1 Add `@aws-sdk/client-s3` and `@tiptap/extension-table` (exact pins, releases at least two weeks old, table at TipTap's pinned 3.32.3); verify install, `npm audit --omit=dev --audit-level=high` clean, build passes
+- [x] 1.1 Add `@aws-sdk/client-s3` and `@tiptap/extension-table` (exact pins, releases at least two weeks old, table at TipTap's pinned 3.32.3); verify install, `npm audit --omit=dev --audit-level=high` clean, build passes
 - [x] 1.2 `src/shared/id-scheme.ts`: paragraph-id, voice-code, scenario-key and spot/lexicon-key patterns, `suggestKey()`; verify unit tests
 - [x] 1.3 `src/shared/rich-text.ts`: library node set (tables with StarterKit-style nesting, link mark with http/https/mailto only), `parseRichText(input, { nodes })`; Concept behaviour unchanged; verify unit tests incl. unsafe links and bad table nesting
 - [x] 1.4 Editor: `schema` prop on `rich-text-editor.tsx` loading tables and links for library editors (`isAllowedUri`, no open-on-click, rel noopener); table and link toolbar buttons; verify in the browser that pasted HTML with `javascript:` links and scripts arrives as plain text
@@ -40,15 +40,15 @@
 
 ## 6. Observability
 
-- [ ] 6.1 `storyforge:library` and `storyforge:storage` events and job lines from design.md with ids, kinds and counts only; debug storage lines; verify in a manual run that an upload's `request` line and `research.upload.accepted` share a `requestId`
-- [ ] 6.2 Review every new log call for text, file names, words, notes and credentials; verify with the extended sentinel log test
+- [x] 6.1 `storyforge:library` and `storyforge:storage` events and job lines from design.md with ids, kinds and counts only; debug storage lines; verify in a manual run that an upload's `request` line and `research.upload.accepted` share a `requestId`
+- [x] 6.2 Review every new log call for text, file names, words, notes and credentials; verify with the extended sentinel log test
 
 ## 7. Tests
 
-- [ ] 7.1 Unit: `id-scheme` additions, `rich-text` library set, `storage` (sniff, keys, names, fs containment), env storage rules; verify green
-- [ ] 7.2 Integration: `research.test.ts`, `uploads.test.ts`, `files-cleanup.test.ts`, `characters.test.ts`, `continuity.test.ts`, `scenarios.test.ts`, `colour-script.test.ts`, `lexicon.test.ts`, `library-access.test.ts` (twoUsers across every function and both routes), and the library flow in `log-hygiene.test.ts`; verify green
-- [ ] 7.3 E2E: `tests/e2e/library.spec.ts` (every section; upload a PDF and an image with preview; refusal of an SVG; lexicon search; spot reference shown); verify green
-- [ ] 7.4 Security checks from design.md, each covered:
+- [x] 7.1 Unit: `id-scheme` additions, `rich-text` library set, `storage` (sniff, keys, names, fs containment), env storage rules; verify green
+- [x] 7.2 Integration: `research.test.ts`, `uploads.test.ts`, `files-cleanup.test.ts`, `characters.test.ts`, `continuity.test.ts`, `scenarios.test.ts`, `colour-script.test.ts`, `lexicon.test.ts`, `library-access.test.ts` (twoUsers across every function and both routes), and the library flow in `log-hygiene.test.ts`; verify green
+- [x] 7.3 E2E: `tests/e2e/library.spec.ts` (every section; upload a PDF and an image with preview; refusal of an SVG; lexicon search; spot reference shown); verify green
+- [x] 7.4 Security checks from design.md, each covered:
   - A01: other author and signed-out on every function and both routes (`library-access.test.ts`);
   - A02: production env refuses fs (env unit test) and file responses carry nosniff, no-store and CSP (`uploads.test.ts`);
   - A03: audit clean and exact pins (test-plan row);
