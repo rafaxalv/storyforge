@@ -270,6 +270,27 @@ export function plainText(doc: RichNode): string {
   return BLOCK_JOINED.includes(doc.type) ? inner.join("\n\n") : inner.join("");
 }
 
+/** A document of plain paragraphs from text with blank lines between them (small forms). */
+export function docFromText(text: string): RichDoc {
+  const paras = text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (paras.length === 0) return emptyDoc();
+  return {
+    type: "doc",
+    content: paras.map((p) => ({
+      type: "paragraph",
+      content: p
+        .split("\n")
+        .flatMap((line, i): RichNode[] => [
+          ...(i > 0 ? [{ type: "hardBreak" as const }] : []),
+          ...(line ? [{ type: "text" as const, text: line }] : []),
+        ]),
+    })),
+  };
+}
+
 /**
  * Parses untrusted input into an allowed document. Throws RichTextError ("schema" for
  * disallowed structure, "size" past `maxChars` or the JSON size cap, "empty" when

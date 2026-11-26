@@ -126,7 +126,7 @@ export function MoveButtons({
   last,
 }: {
   bookId: string;
-  kind: "language" | "rule" | "part" | "chapter";
+  kind: "language" | "rule" | "part" | "chapter" | "group" | "entry" | "spot" | "colourRow";
   id: string;
   name: string;
   first: boolean;

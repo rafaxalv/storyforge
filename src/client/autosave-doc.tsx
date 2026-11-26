@@ -99,7 +99,11 @@ export function AutosaveDoc({
     inFlightByDoc.set(docKey, tracker);
     tracker.count += 1;
     try {
-      const pending = saveRef.current(latest.current, version.current);
+      // A plain JSON copy: TipTap builds some attrs objects without Object.prototype, and
+      // React sends such objects to a server action as opaque references (a link's href
+      // arrives missing, so the save is refused).
+      const body = JSON.parse(JSON.stringify(latest.current)) as RichDoc;
+      const pending = saveRef.current(body, version.current);
       tracker.last = pending.catch(() => undefined);
       const result = await pending;
       if (result.conflict) {
