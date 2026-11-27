@@ -47,6 +47,10 @@ describe("trusted origins", () => {
           BETTER_AUTH_URL: "https://storyforge.example",
           EMAIL_TRANSPORT: "smtp",
           SMTP_URL: "smtps://mail.example",
+          STORAGE_DRIVER: "s3",
+          S3_BUCKET: "b",
+          S3_ACCESS_KEY_ID: "i",
+          S3_SECRET_ACCESS_KEY: "s",
         }),
       ),
     ).toEqual(["https://storyforge.example"]);

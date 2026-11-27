@@ -39,4 +39,18 @@ describe("auth-session: App pages require a session (middleware layer)", () => {
       middleware(req("/settings", "storyforge.session_token=abc.def")).headers.get("location"),
     ).toBeNull();
   });
+
+  it("lets signed-out API calls reach the route, which answers 401", () => {
+    const api = (method: string, accept: string) =>
+      new NextRequest(new URL("/api/books/b/research/files", "http://localhost:3000"), {
+        method,
+        headers: { accept },
+      });
+    expect(middleware(api("POST", "application/json")).headers.get("location")).toBeNull();
+    expect(middleware(api("GET", "*/*")).headers.get("location")).toBeNull();
+    // A browser opening a file link signed out still goes to sign-in, and comes back.
+    const to = new URL(middleware(api("GET", "text/html,*/*")).headers.get("location") ?? "");
+    expect(to.pathname).toBe("/sign-in");
+    expect(to.searchParams.get("next")).toBe("/api/books/b/research/files");
+  });
 });

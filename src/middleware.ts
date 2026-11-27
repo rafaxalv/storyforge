@@ -21,7 +21,15 @@ export function middleware(request: NextRequest): NextResponse {
     headers.set(PATH_HEADER, `${pathname}${search}`);
     return NextResponse.next({ request: { headers } });
   }
+  // API routes check the session themselves and answer 401; only a browser opening one
+  // (a file link in a new tab) is sent to sign-in.
+  if (pathname.startsWith("/api/") && !opensAsPage(request)) return NextResponse.next();
   return NextResponse.redirect(new URL(signInPath(`${pathname}${search}`), request.url));
+}
+
+/** A top-level page load in a browser (not fetch, XHR or a form post from a page). */
+function opensAsPage(request: NextRequest): boolean {
+  return request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html");
 }
 
 export const config = {

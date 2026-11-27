@@ -22,7 +22,7 @@ Status: draft v2 for review · 2026-11-17 · companion to [PRD.md](PRD.md)
 | Auth | Better Auth 1.7 (Drizzle adapter, magic-link plugin, Google provider) | Self-hosted sessions in Postgres; stable release line (Auth.js v5 was still beta in Nov 2026) |
 | Validation | Zod at every boundary (inputs, Claude structured outputs, import parsers) | One schema for checks and types |
 | Background jobs | pg-boss | Claude features, import/export, purges; retries; cancel |
-| Object storage | S3-compatible (MinIO locally) | Research PDFs/images, public-library texts, import/export zips |
+| Object storage | S3-compatible (`src/server/storage`: `s3` driver in production; `fs` driver locally; SeaweedFS as the S3 test server, since MinIO's free images ended in 2025) | Research PDFs/images, public-library texts, import/export zips |
 | Markdown | unified / remark (+ remark-gfm, footnotes) | Import of cowriter files, export back to them |
 | Claude | `@anthropic-ai/sdk`, default `claude-opus-5-5` | See §7 |
 | Logging | pino | Structured JSON, child loggers |
@@ -241,7 +241,7 @@ Fixture book: a reduced copy of a cowriter book (2 chapters, both languages, voi
 |---|---|---|---|
 | App | `npm run dev` + `npm run worker` | built image | Docker image, `web` + `worker` |
 | Postgres | docker compose | service container | managed, PITR |
-| Storage | MinIO | MinIO | S3-compatible bucket |
+| Storage | files under `.storage` (`STORAGE_DRIVER=fs`); SeaweedFS in docker compose for the S3 contract test | SeaweedFS (`docker run`, digest-pinned) | S3-compatible bucket (`STORAGE_DRIVER=s3` required) |
 | Claude | FakeClaude; real key opt-in | FakeClaude | real key from secret store |
 | Auth | email to console or an outbox folder (`EMAIL_TRANSPORT`) | outbox folder, read by e2e | SMTP email + Google |
 

@@ -25,6 +25,17 @@ import {
   restoreChapter,
   restorePart,
 } from "@/server/books/structure";
+import { deleteEntry, deleteGroup, moveEntry, moveGroup } from "@/server/library/characters";
+import { deleteFact } from "@/server/library/continuity";
+import { deleteLexiconEntry } from "@/server/library/lexicon";
+import { deleteDoc, deleteFolder } from "@/server/library/research";
+import {
+  deleteColourRow,
+  deleteScenario,
+  deleteSpot,
+  moveColourRow,
+  moveSpot,
+} from "@/server/library/scenarios";
 import type { RichDoc } from "@/shared/rich-text";
 import { bookAction, int, str, titlesFrom, type ActionState } from "./action-result";
 
@@ -170,6 +181,23 @@ const ITEM_OPS = {
   "chapter.toPart": (a, b, id, form) => moveChapterToPart(a, b, id, str(form, "partId")),
   "chapter.remove": (a, b, id) => removeChapter(a, b, id),
   "chapter.restore": (a, b, id) => restoreChapter(a, b, id),
+  "folder.remove": (a, b, id) => deleteFolder(a, b, id),
+  "doc.remove": (a, b, id) => deleteDoc(a, b, id),
+  "group.up": (a, b, id) => moveGroup(a, b, id, "up"),
+  "group.down": (a, b, id) => moveGroup(a, b, id, "down"),
+  "group.remove": (a, b, id) => deleteGroup(a, b, id),
+  "entry.up": (a, b, id) => moveEntry(a, b, id, "up"),
+  "entry.down": (a, b, id) => moveEntry(a, b, id, "down"),
+  "entry.remove": (a, b, id) => deleteEntry(a, b, id),
+  "fact.remove": (a, b, id) => deleteFact(a, b, id),
+  "scenario.remove": (a, b, id) => deleteScenario(a, b, id),
+  "spot.up": (a, b, id) => moveSpot(a, b, id, "up"),
+  "spot.down": (a, b, id) => moveSpot(a, b, id, "down"),
+  "spot.remove": (a, b, id) => deleteSpot(a, b, id),
+  "colourRow.up": (a, b, id) => moveColourRow(a, b, id, "up"),
+  "colourRow.down": (a, b, id) => moveColourRow(a, b, id, "down"),
+  "colourRow.remove": (a, b, id) => deleteColourRow(a, b, id),
+  "lexicon.remove": (a, b, id) => deleteLexiconEntry(a, b, id),
 } satisfies Record<
   string,
   (

@@ -21,3 +21,6 @@ coverage/
 
 # OS / editor
 .DS_Store
+
+# File storage (E03 private library)
+.storage/

@@ -2,8 +2,8 @@
  * Shared plumbing of the books module: the ownership check every function starts with,
  * errors, transactions, list ordering and logging.
  */
-import { eq, sql } from "drizzle-orm";
-import type { PgTable } from "drizzle-orm/pg-core";
+import { and, eq, sql } from "drizzle-orm";
+import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import { NotFound, requireOwner, type Actor } from "../auth/actor";
 import { getDb, type Database } from "../db/client";
@@ -28,7 +28,7 @@ export class BookValidationError extends Error {
 
 /** The row changed since the author loaded it. */
 export class Conflict extends Error {
-  constructor(public readonly target: "profile" | "labels" | "concept") {
+  constructor(public readonly target: string) {
     super("This changed elsewhere. Reload to see the latest version.");
     this.name = "Conflict";
   }
@@ -44,6 +44,26 @@ export function idOf(value: unknown): string {
 }
 
 export type OwnedBook = typeof book.$inferSelect;
+
+type BookChildTable = PgTable & { id: AnyPgColumn; bookId: AnyPgColumn };
+
+/**
+ * A child row of the book (a folder, a document, a character, …), matched by its id AND
+ * the book's id: an id from another book, or a malformed one, is simply "not found".
+ */
+export async function childIn<T extends BookChildTable>(
+  db: Db,
+  table: T,
+  bookId: string,
+  id: unknown,
+): Promise<T["$inferSelect"]> {
+  const [row] = await db
+    .select()
+    .from(table as PgTable)
+    .where(and(eq(table.id, idOf(id)), eq(table.bookId, bookId)));
+  if (!row) throw new NotFound();
+  return row as T["$inferSelect"];
+}
 
 /** Expected version of a versioned save, as the client sent it. */
 export const Version = z
