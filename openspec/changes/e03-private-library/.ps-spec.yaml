@@ -1,2 +1,0 @@
-checkpoints:
-  plan: { approved: 2026-11-25, notes: "approved as presented (one Library tab; fs driver for dev, S3 in production)" }

@@ -1,0 +1,3 @@
+checkpoints:
+  plan: { approved: 2026-11-25, notes: "approved as presented (one Library tab; fs driver for dev, S3 in production)" }
+  validate: { approved: 2026-11-27, notes: "approved; CI green on 17107a8 (run 46017601722); T3 used a generated PDF and JPEG instead of the cowriter files" }
