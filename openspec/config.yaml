@@ -7,7 +7,7 @@ context: |
   lexicon; public library = admin-curated public-domain reference books, style studies, texture profiles. Claude features
   run as jobs producing proposals the author accepts. Keep cowriter vocabulary. Source of truth: PRD.md and ARCHITECTURE.md.
   Stack: TypeScript strict, Node 22, Next.js 15 App Router + React 19, TipTap 3, PostgreSQL 16 + Drizzle ORM,
-  Better Auth (email magic link + Google, Drizzle adapter), Zod at every server boundary, pg-boss jobs, S3-compatible storage (image chosen in E03),
+  Better Auth (email magic link + Google, Drizzle adapter), Zod at every server boundary, pg-boss jobs, S3-compatible storage (src/server/storage; fs driver in dev, SeaweedFS as the S3 test server),
   @anthropic-ai/sdk with model claude-opus-5-5 (model/effort per feature via env).
   Deploy: one Docker image with two roles (ROLE=web|worker) plus `node dist/migrate.js`, managed Postgres; local = docker compose (Postgres) + npm run dev / npm run worker.
   Runtime shape (E00): custom Node server (src/server/main.ts) wraps Next.js; every entrypoint calls startProcess(role) (src/server/startup.ts);
@@ -25,6 +25,15 @@ context: |
   concurrent edits of one document use a version column (UPDATE ... WHERE version = expected -> Conflict);
   ordered lists use dense positions (moveWithin + writeOrder); server actions wrap domain calls in bookAction-style
   error mapping; styles use the tokens in src/app/globals.css (light + dark), no inline colours.
+  Library (E03): library data goes through src/server/library on the same ownedBook / withBook, with every child
+  row read via childIn(db, table, bookId, id); library rich text uses parseRichText({ nodes: "library" }) (tables,
+  http/https/mailto links) and long bodies autosave via src/client/autosave-doc.tsx (AutosaveDoc; one shared doc key
+  when several editors share one version). Stored files go only through getStorage() (src/server/storage): keys are
+  built from ids (u/<userId>/b/<bookId>/...), types are sniffed from magic bytes (never the browser's type), files are
+  served owner-only with nosniff and no-store, and production requires STORAGE_DRIVER=s3. Anything a book stores is
+  removed by the book's files purge job, the account purge's files step and the daily library.files.sweep.
+  Library pages live in src/app/(app)/books/_library/ (one section component each, LibraryShell, ?sel=); forms use
+  ActionForm (library-forms.tsx), which keeps typed values when the server refuses them.
   UI reference (author, 2026-11-20): every page looks and works "more or less" like cowriter's Manuscript Desk
   (rafaxalv/cowriter tools/manuscript-editor/index.html + README): Desk top bar with segmented tabs in Desk order
   (Concept, Research, Writing styles, Chapters, Scenes, Draft, Book; Profile last), left settings panel for the

@@ -555,6 +555,12 @@ export async function ColourScriptSection({
                         {r.label && <span> {r.label}</span>}
                         {!r.scenarioKey && !r.label && "(row)"}
                       </Link>
+                      {!r.scenarioKey && (
+                        <>
+                          {" "}
+                          <span className="chip warn">no scenario</span>
+                        </>
+                      )}
                     </th>
                     {COLOUR_COLUMNS.map(([k]) => (
                       <td key={k}>{r[k]}</td>

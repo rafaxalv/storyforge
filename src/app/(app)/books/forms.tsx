@@ -369,7 +369,10 @@ export function LanguageRow({
       {!writtenFirst && (
         <details style={{ marginTop: 6 }}>
           <summary className="small">Remove…</summary>
-          <p className="small">Removing {code} also removes its part and chapter titles.</p>
+          <p className="small">
+            Removing {code} also removes its part and chapter titles and its lexicon terms and
+            notes.
+          </p>
           <ItemButton
             bookId={bookId}
             op="language.remove"

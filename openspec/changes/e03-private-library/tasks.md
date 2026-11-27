@@ -63,4 +63,4 @@
 
 ## 8. Docs
 
-- [ ] 8.1 Write `doc/private-library.md` (findability header: files, entrypoints, loggers, events, env, specs; how it works; known gaps such as EXIF and cited-by until E05), add it to `doc/README.md`, add the library and storage conventions to `openspec/config.yaml` context, update ARCHITECTURE.md (storage drivers, no MinIO), and close the orphan-sweep gap in `doc/auth.md`; verify `grep -l "src/server/library" doc/*.md` finds the doc
+- [x] 8.1 Write `doc/private-library.md` (findability header: files, entrypoints, loggers, events, env, specs; how it works; known gaps such as EXIF and cited-by until E05), add it to `doc/README.md`, add the library and storage conventions to `openspec/config.yaml` context, update ARCHITECTURE.md (storage drivers, no MinIO), and close the orphan-sweep gap in `doc/auth.md`; verify `grep -l "src/server/library" doc/*.md` finds the doc
