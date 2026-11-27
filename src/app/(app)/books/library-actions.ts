@@ -30,7 +30,7 @@ import {
   updateSpot,
 } from "@/server/library/scenarios";
 import type { LibrarySection } from "@/shared/library";
-import { docFromText, type RichDoc } from "@/shared/rich-text";
+import type { RichDoc } from "@/shared/rich-text";
 import { bookAction, str, type ActionState } from "./action-result";
 
 /** Where a library item opens: its section with `?sel=<id>`. */
@@ -141,7 +141,7 @@ export async function saveGroupAction(_prev: ActionState, form: FormData): Promi
   return bookAction("library.updateGroup", bookId, (actor) =>
     updateGroup(actor, bookId, id, {
       title: str(form, "title"),
-      intro: docFromText(str(form, "intro")),
+      intro: str(form, "intro"),
     }),
   );
 }
@@ -244,7 +244,7 @@ export async function saveScenarioSectionAction(
 export async function saveSpotAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   const bookId = str(form, "bookId");
   const id = str(form, "id");
-  const input = { key: str(form, "key"), body: docFromText(str(form, "body")) };
+  const input = { key: str(form, "key"), body: str(form, "body") };
   return bookAction(id ? "library.updateSpot" : "library.createSpot", bookId, async (actor) => {
     if (id) await updateSpot(actor, bookId, id, input);
     else await createSpot(actor, bookId, str(form, "scenarioId"), input);

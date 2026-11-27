@@ -13,7 +13,6 @@ import {
 import { listFacts } from "@/server/library/continuity";
 import { VOICE_CODE_HINT } from "@/shared/id-scheme";
 import { CATEGORY_LABELS } from "@/shared/library";
-import { plainText } from "@/shared/rich-text";
 import { ItemButton, MoveButtons } from "../forms";
 import {
   saveBibleIntroAction,
@@ -21,7 +20,7 @@ import {
   saveEntryBodyAction,
   saveGroupAction,
 } from "../library-actions";
-import { ActionForm } from "../library-forms";
+import { ActionForm, RichField } from "../library-forms";
 import { libHref, LibraryShell, PanelHead, PanelNew, plural } from "./shell";
 
 const KIND_LABEL = { character: "Character", group: "Group", note: "Note" } as const;
@@ -215,15 +214,7 @@ export async function CharactersSection({
                 defaultValue={group.title}
               />
             </div>
-            <div className="field">
-              <label htmlFor="group-intro">Introduction</label>
-              <textarea
-                id="group-intro"
-                name="intro"
-                rows={5}
-                defaultValue={plainText(group.intro)}
-              />
-            </div>
+            <RichField name="intro" label="Introduction" initial={group.intro} />
           </ActionForm>
         </div>
         <div className="row c-tools" style={{ marginTop: 16 }}>

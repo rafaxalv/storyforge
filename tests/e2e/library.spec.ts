@@ -181,14 +181,14 @@ test("scenarios, spots and the colour script", async ({ page }) => {
   await expect(page.getByTestId("spot")).toContainText("cachoeira#quay");
 
   // The three sections share one version: switching right after typing saves both.
-  await page.locator(".tiptap").click();
+  await page.locator(".doc .tiptap").click();
   await page.keyboard.type("A river town.");
   await page.getByRole("link", { name: "Anachronism traps" }).click();
-  await page.locator(".tiptap").click();
+  await page.locator(".doc .tiptap").click();
   await page.keyboard.type("No bridge until 1885.");
   await expect(page.locator("#scenario-section-status")).toHaveText("Saved");
   await page.getByRole("link", { name: "Description" }).click();
-  await expect(page.locator(".tiptap")).toContainText("A river town.");
+  await expect(page.locator(".doc .tiptap")).toContainText("A river town.");
   await expect(page.locator("#scenario-section-status")).toHaveText("Saved");
 
   await section(page, "Colour script");

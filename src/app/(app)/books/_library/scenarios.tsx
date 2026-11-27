@@ -11,7 +11,7 @@ import {
 } from "@/server/library/scenarios";
 import { SCENARIO_KEY_HINT, SLUG_KEY, SLUG_KEY_HINT } from "@/shared/id-scheme";
 import { COLOUR_COLUMNS } from "@/shared/library";
-import { plainText } from "@/shared/rich-text";
+import { emptyDoc, plainText, type RichDoc } from "@/shared/rich-text";
 import { ItemButton, MoveButtons } from "../forms";
 import {
   loadScenarioSectionAction,
@@ -21,7 +21,7 @@ import {
   saveScenarioSectionAction,
   saveSpotAction,
 } from "../library-actions";
-import { ActionForm } from "../library-forms";
+import { ActionForm, RichField } from "../library-forms";
 import { libHref, LibraryShell, PanelHead, PanelNew, plural } from "./shell";
 
 const PARTS = [
@@ -297,7 +297,7 @@ function SpotFields({
 }: {
   idPrefix: string;
   keyValue: string;
-  body: string;
+  body: RichDoc;
 }) {
   return (
     <>
@@ -314,10 +314,7 @@ function SpotFields({
           defaultValue={keyValue}
         />
       </div>
-      <div className="field">
-        <label htmlFor={`${idPrefix}-body`}>Description</label>
-        <textarea id={`${idPrefix}-body`} name="body" rows={3} defaultValue={body} />
-      </div>
+      <RichField name="body" label="Description" initial={body} />
     </>
   );
 }
@@ -369,7 +366,7 @@ function Spots({ bookId, scenario }: { bookId: string; scenario: ScenarioView })
                   submit="Save spot"
                   label={`Edit spot ${s.key}`}
                 >
-                  <SpotFields idPrefix={`spot-${s.id}`} keyValue={s.key} body={plainText(s.body)} />
+                  <SpotFields idPrefix={`spot-${s.id}`} keyValue={s.key} body={s.body} />
                 </ActionForm>
               </details>
             </li>
@@ -384,7 +381,7 @@ function Spots({ bookId, scenario }: { bookId: string; scenario: ScenarioView })
           okText="Spot added."
           label="Add a spot"
         >
-          <SpotFields idPrefix="new-spot" keyValue="" body="" />
+          <SpotFields idPrefix="new-spot" keyValue="" body={emptyDoc()} />
         </ActionForm>
       </PanelNew>
     </section>

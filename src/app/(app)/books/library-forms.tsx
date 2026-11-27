@@ -9,7 +9,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { LazyEditor } from "@/client/lazy-editor";
 import { suggestKey } from "@/shared/id-scheme";
+import type { RichDoc } from "@/shared/rich-text";
 import type { ActionState } from "./action-result";
 
 type FormAction = (prev: ActionState, form: FormData) => Promise<ActionState>;
@@ -20,7 +22,7 @@ type FormAction = (prev: ActionState, form: FormData) => Promise<ActionState>;
  *
  * With JavaScript the action runs in a transition instead of through the form's `action`,
  * because React resets a form after its action: a refused value would vanish with the
- * error. A form that creates something (no `id` field) is cleared after it succeeds.
+ * error. A form that creates something (no `id` field) starts fresh after it succeeds.
  */
 export function ActionForm({
   action,
@@ -40,14 +42,15 @@ export function ActionForm({
   label?: string;
 }) {
   const [state, run, pending] = useActionState<ActionState, FormData>(action, {});
-  const form = useRef<HTMLFormElement>(null);
   const creates = !hidden.id;
+  // A fresh form (and fresh editors) after something was created.
+  const [generation, setGeneration] = useState(0);
   useEffect(() => {
-    if (creates && state.ok) form.current?.reset();
+    if (creates && state.ok) setGeneration((g) => g + 1);
   }, [state, creates]);
   return (
     <form
-      ref={form}
+      key={generation}
       action={run}
       onSubmit={(e) => {
         e.preventDefault();
@@ -257,5 +260,36 @@ export function PanelNew({
       <summary>{title}</summary>
       {children}
     </details>
+  );
+}
+
+/**
+ * A rich-text field inside a form (a spot's description, a group's intro): the editor's
+ * document goes in a hidden field as JSON and is checked by the server like any body.
+ */
+export function RichField({
+  name,
+  label,
+  initial,
+  minHeight = "5rem",
+}: {
+  name: string;
+  label: string;
+  initial: RichDoc;
+  minHeight?: string;
+}) {
+  const [json, setJson] = useState(() => JSON.stringify(initial));
+  return (
+    <div className="field">
+      <span>{label}</span>
+      <input type="hidden" name={name} value={json} />
+      <LazyEditor
+        initial={initial}
+        label={label}
+        nodes="library"
+        minHeight={minHeight}
+        onChange={(doc) => setJson(JSON.stringify(doc))}
+      />
+    </div>
   );
 }
