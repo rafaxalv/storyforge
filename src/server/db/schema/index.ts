@@ -2,3 +2,4 @@
 export * from "./auth";
 export * from "./books";
 export * from "./library";
+export * from "./voices";

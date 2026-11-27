@@ -1,12 +1,12 @@
 ## 1. Foundations
 
-- [ ] 1.1 `src/shared/texture-measures.ts`: port `TARGET_LABELS` verbatim from cowriter's `texture.py` (order kept); verify a unit test of the count and several exact labels
-- [ ] 1.2 `src/shared/id-scheme.ts`: `VOICE_TYPES` and the id rule per type (`NARR-`, `AUTHOR-`, `BASE-`, `CHAR-…-SPEECH`, `DOC-`, 3–40 chars), with hints; verify unit tests for each type and the bad ids from the spec
-- [ ] 1.3 `src/shared/voice.ts`: the strict zod `VoiceContent` schema with every limit (dims, rules, references and weights, texture, layers, offsets only on 4/5/6/7/11 with ±1 and a reason, texture targets keyed by label, size cap), `emptyContent()`, `nextVersion()`, canonical hash input, `diffVoices()`, `chapterValue()`, `checkTuning()`; verify unit tests (base outside range, range width kept when the base moves, offsets refused, 0.9 → 0.10, major → 1.0, diff output, every tuning refusal reason)
+- [x] 1.1 `src/shared/texture-measures.ts`: port `TARGET_LABELS` verbatim from cowriter's `texture.py` (order kept); verify a unit test of the count and several exact labels
+- [x] 1.2 `src/shared/id-scheme.ts`: `VOICE_TYPES` and the id rule per type (`NARR-`, `AUTHOR-`, `BASE-`, `CHAR-…-SPEECH`, `DOC-`, 3–40 chars), with hints; verify unit tests for each type and the bad ids from the spec
+- [x] 1.3 `src/shared/voice.ts`: the strict zod `VoiceContent` schema with every limit (dims, rules, references and weights, texture, layers, offsets only on 4/5/6/7/11 with ±1 and a reason, texture targets keyed by label, size cap), `emptyContent()`, `nextVersion()`, canonical hash input, `diffVoices()`, `chapterValue()`, `checkTuning()`; verify unit tests (base outside range, range width kept when the base moves, offsets refused, 0.9 → 0.10, major → 1.0, diff output, every tuning refusal reason)
 
 ## 2. Database
 
-- [ ] 2.1 `src/server/db/schema/voices.ts` (`voice`, `voice_version`, `chapter_style`, `chapter_voice_setting`, `author_library_entry`; cascades, RESTRICT on the voice in use, unique and expression indexes, check constraints for status and type) exported from the schema index; verify `npm run db:generate` produces `0004_voices` and migrate applies to dev and test databases
+- [x] 2.1 `src/server/db/schema/voices.ts` (`voice`, `voice_version`, `chapter_style`, `chapter_voice_setting`, `author_library_entry`; cascades, RESTRICT on the voice in use, unique and expression indexes, check constraints for status and type) exported from the schema index; verify `npm run db:generate` produces `0004_voices` and migrate applies to dev and test databases
 
 ## 3. Domain module
 
