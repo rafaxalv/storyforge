@@ -21,6 +21,7 @@ import {
 } from "../voice-actions";
 import { SaveQueue, VoiceDimEditor } from "./dim-controls";
 import { OpButton } from "./forms";
+import { libHref, PanelHead } from "../_library/shell";
 import { StylesShell, stylesHref } from "./shell";
 import {
   History,
@@ -64,10 +65,11 @@ export async function VoicesSection({
 
   const panel = (
     <>
-      <div className="p-head">
-        <h2 id="voices-panel-title">Writing styles</h2>
-        <span className="pid">{voices.length}</span>
-      </div>
+      <PanelHead
+        title="Writing styles"
+        id="voices-panel-title"
+        extra={<span className="pid">{voices.length}</span>}
+      />
       <nav aria-labelledby="voices-panel-title" className="vl-list">
         {voices.map((v) => (
           <Link
@@ -137,10 +139,11 @@ export async function VoicesSection({
       {page && (
         <>
           <hr className="p-sep" />
-          <div className="p-head">
-            <h2 id="stage1-title">Stage 1 · Build the voice</h2>
-            <span className="pid">{page.voice.code}</span>
-          </div>
+          <PanelHead
+            title="Stage 1 · Build the voice"
+            id="stage1-title"
+            extra={<span className="pid">{page.voice.code}</span>}
+          />
           <ActionForm
             key={page.voice.id}
             action={voiceProfileAction}
@@ -490,7 +493,7 @@ async function VoiceMain({
             </Link>
           ))}{" "}
           {used.characters.map((ch) => (
-            <Link key={ch.id} href={`/books/${bookId}/library/characters?sel=${ch.id}`}>
+            <Link key={ch.id} href={libHref(bookId, "characters", { sel: ch.id })}>
               {ch.name}
             </Link>
           ))}

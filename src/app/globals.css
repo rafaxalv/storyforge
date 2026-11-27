@@ -1257,6 +1257,7 @@ progress {
 }
 .v-scores {
   margin-top: 14px;
+  min-width: 0;
 }
 .score-row {
   display: grid;
@@ -1473,9 +1474,6 @@ progress {
 .cell .c-voice {
   font: 500 11px var(--font-mono);
   color: var(--accent);
-}
-.v-scores {
-  min-width: 0;
 }
 @media (max-width: 640px) {
   .score-row {

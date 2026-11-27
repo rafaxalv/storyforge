@@ -74,10 +74,12 @@ export default async function ChaptersPage({
     ? outline.parts.find((p) => `part:${p.id}` === sel)
     : undefined;
   const empty = allChapters.length === 0 && outline.parts.length === 0;
-  const voiceCodes = await loadOr404((actor) => listChapterVoices(actor, bookId));
-  const styleSection = selChapter
-    ? await loadOr404((actor) => ChapterStyleSection({ actor, bookId, chapterId: selChapter.id }))
-    : null;
+  const [voiceCodes, styleSection] = await Promise.all([
+    loadOr404((actor) => listChapterVoices(actor, bookId)),
+    selChapter
+      ? loadOr404((actor) => ChapterStyleSection({ actor, bookId, chapterId: selChapter.id }))
+      : null,
+  ]);
   const removedCount = outline.removedParts.length + outline.removedChapters.length;
 
   const chapterCells = (chapters: OutlineChapter[], label: string) =>

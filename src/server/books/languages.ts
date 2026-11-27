@@ -5,7 +5,7 @@ import type { Actor } from "../auth/actor";
 import { NotFound } from "../auth/actor";
 import { bookLanguage, chapter, part } from "../db/schema";
 import { stripLexiconLanguage } from "../library/lexicon";
-import { stripVoiceLanguage } from "../voices/author-library";
+import { stripVoiceLanguage } from "../voices/voices";
 import {
   BookValidationError,
   booksLog,

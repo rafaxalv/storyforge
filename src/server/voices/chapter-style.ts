@@ -11,18 +11,23 @@ import {
   TUNING_REFUSAL,
   TextureOverride,
   TextureOverrides,
+  chapterValue,
   checkTuning,
+  isOutside,
+  text,
   tuningLine,
   type TextureOverride as TextureOverrideT,
+  type VoiceContent,
   type Tuning,
 } from "@/shared/voice";
-import type { Actor } from "../auth/actor";
+import { NotFound, type Actor } from "../auth/actor";
 import {
   BookValidationError,
   Conflict,
   Version,
   childIn,
   dbNow,
+  idOf,
   ownedBook,
   withBook,
   type Db,
@@ -57,12 +62,14 @@ export async function getChapterStyle(
   const owned = await ownedBook(actor, bookId, "chapter.style.get");
   const db = getDb();
   const ch = await childIn(db, chapter, owned.id, chapterId);
-  const [style] = await db.select().from(chapterStyle).where(eq(chapterStyle.chapterId, ch.id));
-  const all = await db
-    .select({ id: voice.id, code: voice.code, name: voice.name, type: voice.type })
-    .from(voice)
-    .where(eq(voice.bookId, owned.id))
-    .orderBy(asc(voice.code));
+  const [[style], all] = await Promise.all([
+    db.select().from(chapterStyle).where(eq(chapterStyle.chapterId, ch.id)),
+    db
+      .select({ id: voice.id, code: voice.code, name: voice.name, type: voice.type })
+      .from(voice)
+      .where(eq(voice.bookId, owned.id))
+      .orderBy(asc(voice.code)),
+  ]);
   // Only the voice in use needs its dimensions.
   const [inUse] = style?.voiceId
     ? await db
@@ -159,7 +166,12 @@ async function settingFor(
 ) {
   const expected = Version.parse(version);
   const ch = await childIn(tx, chapter, bookId, chapterId);
-  const v = await childIn(tx, voice, bookId, voiceId);
+  // Only the voice's dimensions, not its whole working copy.
+  const [v] = await tx
+    .select({ id: voice.id, dims: sql<VoiceContent["dims"]>`${voice.content} -> 'dims'` })
+    .from(voice)
+    .where(and(eq(voice.id, idOf(voiceId)), eq(voice.bookId, bookId)));
+  if (!v) throw new NotFound();
   const [s] = await tx
     .select()
     .from(chapterVoiceSetting)
@@ -219,7 +231,7 @@ export async function tuneChapter(
   const c = TuneInput.parse(change);
   return withBook(actor, bookId, "chapter.style.tune", async (tx, owned) => {
     const { ch, v, s } = await settingFor(tx, owned.id, chapterId, voiceId, version, actor);
-    const result = checkTuning(v.content.dims, s, c);
+    const result = checkTuning(v.dims, s, c);
     if (!result.ok) {
       chapterLog().warn(
         {
@@ -240,8 +252,8 @@ export async function tuneChapter(
       overrides: [...result.state.overrides],
     });
     const outside = Object.entries(result.state.tuning).filter(([n, off]) => {
-      const d = v.content.dims[Number(n) - 1];
-      return d && (d.base + off < d.min || d.base + off > d.max);
+      const d = v.dims[Number(n) - 1] ?? null;
+      return isOutside(d, chapterValue(d, off));
     }).length;
     chapterLog().info(
       {
@@ -288,7 +300,7 @@ export async function resetTuning(
   });
 }
 
-const Reason = z.string().trim().max(2_000, "At most 2,000 characters");
+const Reason = text(2_000);
 
 /** The setting's reason and status. A reason can't be cleared while overrides exist. */
 export async function setChapterSetting(

@@ -4,6 +4,8 @@ import { getAuthor, listAuthors, type AuthorRow } from "@/server/voices/author-l
 import { ActionForm } from "../library-forms";
 import { deleteAuthorAction, saveAuthorAction } from "../voice-actions";
 import { OpButton } from "./forms";
+import { DIMENSIONS } from "@/shared/framework";
+import { PanelHead } from "../_library/shell";
 import { StylesShell, stylesHref } from "./shell";
 import { groupsOf } from "./voice-parts";
 
@@ -31,10 +33,11 @@ export async function AuthorsSection({
 
   const panel = (
     <>
-      <div className="p-head">
-        <h2 id="authors-panel-title">Author Library</h2>
-        <span className="pid">{authors.length}</span>
-      </div>
+      <PanelHead
+        title="Author Library"
+        id="authors-panel-title"
+        extra={<span className="pid">{authors.length}</span>}
+      />
       <nav aria-labelledby="authors-panel-title" className="vl-list">
         {authors.map((a) => (
           <Link
@@ -46,7 +49,7 @@ export async function AuthorsSection({
             <span className="vname strong">{a.name}</span>
             <span className="vsub">
               {a.work ? `${a.work} · ` : ""}
-              {a.scored} of 31 scores
+              {a.scored} of {DIMENSIONS.length} scores
             </span>
           </Link>
         ))}

@@ -15,6 +15,7 @@ import {
   childIn,
   dbNow,
   withBook,
+  type Db,
   type OwnedBook,
   type Tx,
 } from "../books/core";
@@ -49,6 +50,38 @@ export function checkContent(content: unknown): VoiceContent {
     throw new BookValidationError("This voice is too long to save. Shorten some of its texts.");
   }
   return parsed;
+}
+
+/**
+ * Writes a voice's working copy: new content, its hash, a version bump and the DB clock.
+ * With `expected`, only when the row still has that version; returns the new version, or
+ * null when the row changed in between.
+ */
+export async function writeVoiceContent(
+  tx: Db,
+  row: Pick<VoiceRow, "id" | "name" | "status">,
+  content: VoiceContent,
+  opts: { name?: string; status?: VoiceRow["status"]; expected?: number } = {},
+): Promise<number | null> {
+  const name = opts.name ?? row.name;
+  const status = opts.status ?? row.status;
+  const where =
+    opts.expected === undefined
+      ? eq(voice.id, row.id)
+      : and(eq(voice.id, row.id), eq(voice.version, opts.expected));
+  const [updated] = await tx
+    .update(voice)
+    .set({
+      name,
+      status,
+      content,
+      contentHash: contentHash({ name, status, content }),
+      version: sql`${voice.version} + 1`,
+      updatedAt: dbNow(),
+    })
+    .where(where)
+    .returning({ version: voice.version });
+  return updated?.version ?? null;
 }
 
 export interface EditResult {
@@ -105,21 +138,12 @@ export async function editVoice(
       }
       throw err;
     }
-    const name = next.name ?? row.name;
-    const status = next.status ?? row.status;
-    const [updated] = await tx
-      .update(voice)
-      .set({
-        name,
-        status,
-        content: next.content,
-        contentHash: contentHash({ name, status, content: next.content }),
-        version: sql`${voice.version} + 1`,
-        updatedAt: dbNow(),
-      })
-      .where(and(eq(voice.id, row.id), eq(voice.version, expected)))
-      .returning({ version: voice.version });
-    if (!updated) throw new Conflict("voice");
+    const updated = await writeVoiceContent(tx, row, next.content, {
+      name: next.name,
+      status: next.status,
+      expected,
+    });
+    if (updated === null) throw new Conflict("voice");
     voicesLog().info(
       {
         event: "voice.saved",
@@ -127,11 +151,11 @@ export async function editVoice(
         bookId: owned.id,
         voiceId: row.id,
         part,
-        version: updated.version,
+        version: updated,
         ms: Math.round(performance.now() - started),
       },
       "voice saved",
     );
-    return { version: updated.version };
+    return { version: updated };
   });
 }

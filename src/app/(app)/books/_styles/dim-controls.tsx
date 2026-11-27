@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { DimSlider } from "@/client/dim-slider";
 import type { Dimension } from "@/shared/framework";
 import { SCENE_LEVEL } from "@/shared/framework";
-import { TUNING_REFUSAL, moveBase, type DimValue } from "@/shared/voice";
+import { TUNING_REFUSAL, chapterValue, isOutside, moveBase, type DimValue } from "@/shared/voice";
 import type { ActionState } from "../action-result";
 import { chapterTuneAction, voiceDimAction } from "../voice-actions";
 
@@ -205,7 +205,7 @@ export function TuneSlider({
   overridden: boolean;
 }) {
   const run = useQueue();
-  const value = voiceDim ? voiceDim.base + offset : null;
+  const value = chapterValue(voiceDim, offset);
   const [local, setLocal] = useState(value);
   const [override, setOverride] = useState(overridden);
   const [message, setMessage] = useState("");
@@ -219,11 +219,11 @@ export function TuneSlider({
 
   const scene = SCENE_LEVEL.includes(dim.number);
   const id = `tune-${dim.number}`;
-  const outside = !!voiceDim && local !== null && (local < voiceDim.min || local > voiceDim.max);
+  const outside = isOutside(voiceDim, local);
 
   async function save(k: number, allow: boolean) {
     if (!voiceDim) return;
-    if (!allow && (k < voiceDim.min || k > voiceDim.max)) {
+    if (!allow && isOutside(voiceDim, k)) {
       setMessage(
         `Limited to ${voiceDim.min}–${voiceDim.max} in a chapter. To go further, change the voice in Writing styles, or override it with a reason.`,
       );

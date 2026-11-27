@@ -2,7 +2,7 @@
  * Voices: create (empty or a copy), read, edit their working copy part by part, delete.
  * Every edit goes through `editVoice` (core.ts).
  */
-import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { DIMENSIONS } from "@/shared/framework";
 import { VOICE_TYPES, isVoiceId, voiceIdHint, type VoiceType } from "@/shared/id-scheme";
@@ -11,14 +11,16 @@ import {
   Offset,
   Reference,
   Rule,
+  Layer,
   Tags,
+  Texture,
   TextureTarget,
   VOICE_LIMITS,
   VOICE_STATUSES,
   VoiceName,
   emptyContent,
   emptyLayer,
-  type Layer,
+  type Layer as LayerT,
   type VoiceContent,
 } from "@/shared/voice";
 import type { Actor } from "../auth/actor";
@@ -45,6 +47,7 @@ import {
   contentHash,
   editVoice,
   voicesLog,
+  writeVoiceContent,
   type EditResult,
   type VoiceRow,
 } from "./core";
@@ -294,7 +297,7 @@ async function layerOf(
   bookId: string,
   content: VoiceContent,
   lang: unknown,
-): Promise<Layer> {
+): Promise<LayerT> {
   const code = z.string().parse(lang);
   const codes = (await languagesOf(tx, bookId)).map((l) => l.code);
   if (!codes.includes(code)) throw new BookValidationError("This book has no such language.");
@@ -351,13 +354,6 @@ export const LIST_PATHS = [
 ] as const;
 export type ListPath = (typeof LIST_PATHS)[number];
 
-const plain = (max: number, what: string) =>
-  z
-    .string()
-    .trim()
-    .min(1, `Enter ${what}`)
-    .max(max, `At most ${max.toLocaleString("en")} characters`);
-
 const ITEM: Record<ListPath, z.ZodType> = {
   "rules.voice": Rule,
   "rules.feeling": Rule,
@@ -365,10 +361,10 @@ const ITEM: Record<ListPath, z.ZodType> = {
   "rules.scene": Rule,
   references: Reference,
   "texture.blend": Reference,
-  "texture.caps": plain(500, "a pattern cap"),
-  "texture.guidance": plain(1_000, "a guidance item"),
+  "texture.caps": Texture.shape.caps.element,
+  "texture.guidance": Texture.shape.guidance.element,
   "layer.references": Reference,
-  "layer.rules": plain(1_000, "a language rule"),
+  "layer.rules": Layer.shape.rules.element,
   "layer.offsets": Offset,
   "layer.targets": TextureTarget,
 };
@@ -500,4 +496,22 @@ export async function deleteVoice(actor: Actor, bookId: unknown, voiceId: unknow
       "voice deleted",
     );
   });
+}
+
+/**
+ * Removes a language's layer from every voice's working copy (saved versions keep theirs);
+ * runs inside `removeLanguage`'s transaction. Returns how many voices had that layer.
+ */
+export async function stripVoiceLanguage(tx: Db, bookId: string, code: string): Promise<number> {
+  const voices = await tx
+    .select({ id: voice.id, name: voice.name, status: voice.status, content: voice.content })
+    .from(voice)
+    .where(
+      and(eq(voice.bookId, bookId), sql`jsonb_exists(${voice.content} -> 'layers', ${code}::text)`),
+    );
+  for (const v of voices) {
+    delete v.content.layers[code];
+    await writeVoiceContent(tx, v, v.content);
+  }
+  return voices.length;
 }

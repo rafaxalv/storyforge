@@ -20,15 +20,8 @@ import {
   type ListPath,
 } from "@/server/voices/voices";
 import { DIMENSIONS } from "@/shared/framework";
+import { stylesHref } from "./_styles/shell";
 import { bookAction, int as num, str, type ActionState } from "./action-result";
-
-const stylesHref = (bookId: string, section: "voices" | "authors", sel?: string, part?: string) => {
-  const q = new URLSearchParams();
-  if (sel) q.set("sel", sel);
-  if (part) q.set("part", part);
-  const s = q.toString();
-  return `/books/${bookId}/styles/${section}${s ? `?${s}` : ""}`;
-};
 
 /** A form field that may be absent: undefined when the form does not have it. */
 const opt = (form: FormData, key: string) => (form.has(key) ? str(form, key) : undefined);
@@ -53,7 +46,7 @@ export async function createVoiceAction(_prev: ActionState, form: FormData): Pro
     ).id;
   });
   if (state.error) return state;
-  redirect(stylesHref(bookId, "voices", id));
+  redirect(stylesHref(bookId, "voices", { sel: id }));
 }
 
 /** Name, status, who and when, based on (panel) or tags and the literacy note (Profile). */
@@ -208,7 +201,7 @@ export async function saveAuthorAction(_prev: ActionState, form: FormData): Prom
     created = (await createAuthor(actor, bookId, authorFrom(form))).id;
   });
   if (state.error) return state;
-  redirect(stylesHref(bookId, "authors", created));
+  redirect(stylesHref(bookId, "authors", { sel: created }));
 }
 
 export async function deleteAuthorAction(_prev: ActionState, form: FormData): Promise<ActionState> {

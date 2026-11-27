@@ -7,6 +7,7 @@ import { ActionForm } from "../library-forms";
 import { chapterSettingAction, chapterTextureAction, chapterVoiceAction } from "../voice-actions";
 import { SaveQueue, TuneSlider } from "./dim-controls";
 import { OpButton } from "./forms";
+import { PanelHead } from "../_library/shell";
 import { stylesHref } from "./shell";
 import { MeasureSelect, NumberField, groupsOf } from "./voice-parts";
 
@@ -35,10 +36,11 @@ export async function ChapterStyleSection({
 
   return (
     <section className="chapter-style" aria-labelledby="chapter-style-title">
-      <div className="p-head">
-        <h2 id="chapter-style-title">Writing style</h2>
-        {voice && <span className="pid">{voice.code}</span>}
-      </div>
+      <PanelHead
+        title="Writing style"
+        id="chapter-style-title"
+        extra={voice && <span className="pid">{voice.code}</span>}
+      />
       {style.options.length === 0 ? (
         <p className="hint">
           No voices yet. Create one in{" "}
@@ -48,7 +50,7 @@ export async function ChapterStyleSection({
         <ActionForm
           key={`voice:${voice?.id ?? ""}`}
           action={chapterVoiceAction}
-          hidden={{ bookId, chapterId, id: chapterId }}
+          hidden={{ bookId, chapterId }}
           submit="Use voice"
           submitClass="btn"
           okText=""
@@ -172,7 +174,6 @@ export async function ChapterStyleSection({
               hidden={ids({ op: "add" })}
               submit="Add override"
               label="Add a texture override"
-              resetOnOk
             >
               <MeasureSelect id="override-key" used={new Set(setting.texture.map((t) => t.key))} />
               <div className="fields-row">

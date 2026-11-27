@@ -22,6 +22,7 @@ import {
   saveGroupAction,
 } from "../library-actions";
 import { ActionForm, RichField } from "../library-forms";
+import { stylesHref } from "../_styles/shell";
 import { libHref, LibraryShell, PanelHead, PanelNew, plural } from "./shell";
 
 const KIND_LABEL = { character: "Character", group: "Group", note: "Note" } as const;
@@ -315,7 +316,7 @@ function EntryMain({
           (linked ? (
             <Link
               className="pid"
-              href={`/books/${bookId}/styles/voices?sel=${linked.id}`}
+              href={stylesHref(bookId, "voices", { sel: linked.id })}
               data-testid="speech-voice-link"
             >
               {entry.speechVoiceCode}

@@ -39,19 +39,22 @@ export const SETTING_STATUS_LABEL: Readonly<Record<SettingStatus, string>> = {
   settled: "settled",
 };
 
-const text = (max: number) =>
+/** A trimmed text of at most `max` characters (may be empty). */
+export const text = (max: number) =>
   z
     .string()
     .trim()
     .max(max, `At most ${max.toLocaleString("en")} characters`);
-const required = (max: number, what: string) => text(max).min(1, `Enter ${what}`);
+/** A trimmed, non-empty text of at most `max` characters. */
+export const required = (max: number, what: string) => text(max).min(1, `Enter ${what}`);
 
 export const VoiceName = required(120, "a name");
 export const ChangeLogLine = required(500, "a change-log line");
 
 /* ---------- dimensions ---------- */
 
-const score = z
+/** A framework score: a whole number from 1 to 5. */
+export const score = z
   .number()
   .int("Scores are whole numbers")
   .min(SCORE_MIN, "Scores go from 1 to 5")
@@ -146,20 +149,25 @@ const measureKey = z
 /** A number written in a texture table: target or range end, never negative. */
 const measureNumber = z.number().finite().min(0, "Targets are not negative").max(100_000);
 
-export const TextureTarget = z
-  .strictObject({
-    key: measureKey,
-    target: measureNumber,
-    low: measureNumber.nullable(),
-    high: measureNumber.nullable(),
-    note: text(300),
-  })
-  .refine((t) => (t.low === null) === (t.high === null), {
-    message: "Give both ends of the range, or neither",
-  })
-  .refine((t) => t.low === null || t.high === null || (t.low <= t.target && t.target <= t.high), {
-    message: "The range must contain the target (low ≤ target ≤ high)",
-  });
+/** A measure with a target and an optional range: a texture target, or a chapter's override. */
+const TargetFields = z.strictObject({
+  key: measureKey,
+  target: measureNumber,
+  low: measureNumber.nullable(),
+  high: measureNumber.nullable(),
+});
+
+type TargetShape = z.infer<typeof TargetFields>;
+const withRange = <S extends z.ZodType<TargetShape>>(schema: S) =>
+  schema
+    .refine((t) => (t.low === null) === (t.high === null), {
+      message: "Give both ends of the range, or neither",
+    })
+    .refine((t) => t.low === null || t.high === null || (t.low <= t.target && t.target <= t.high), {
+      message: "The range must contain the target (low ≤ target ≤ high)",
+    });
+
+export const TextureTarget = withRange(TargetFields.extend({ note: text(300) }));
 export type TextureTarget = z.infer<typeof TextureTarget>;
 
 const unique =
@@ -381,19 +389,7 @@ export function diffVoices(a: VoiceSnapshot | null, b: VoiceSnapshot): VoiceDiff
 export const Tuning = z.record(z.string().regex(/^\d{1,2}$/), z.number().int().min(-4).max(4));
 export type Tuning = z.infer<typeof Tuning>;
 
-export const TextureOverride = z
-  .strictObject({
-    key: measureKey,
-    target: measureNumber,
-    low: measureNumber.nullable(),
-    high: measureNumber.nullable(),
-  })
-  .refine((t) => (t.low === null) === (t.high === null), {
-    message: "Give both ends of the range, or neither",
-  })
-  .refine((t) => t.low === null || t.high === null || (t.low <= t.target && t.target <= t.high), {
-    message: "The range must contain the target (low ≤ target ≤ high)",
-  });
+export const TextureOverride = withRange(TargetFields);
 export type TextureOverride = z.infer<typeof TextureOverride>;
 
 export const TextureOverrides = z

@@ -34,7 +34,6 @@ export function ActionForm({
   label,
   resetOnOk,
   submitClass = "btn primary",
-  extraButtons,
 }: {
   action: FormAction;
   hidden: Record<string, string>;
@@ -46,7 +45,6 @@ export function ActionForm({
   /** Start fresh after success (default: when the form creates something, i.e. has no `id`). */
   resetOnOk?: boolean;
   submitClass?: string;
-  extraButtons?: ReactNode;
 }) {
   const [state, run, pending] = useActionState<ActionState, FormData>(action, {});
   const creates = resetOnOk ?? !hidden.id;
@@ -76,7 +74,6 @@ export function ActionForm({
         <button type="submit" className={submitClass} disabled={pending}>
           {pending ? "Saving…" : submit}
         </button>
-        {extraButtons}
       </div>
       <p role="status" className={state.error ? "error small" : "ok small"}>
         {state.error ?? (state.ok ? okText : "")}
