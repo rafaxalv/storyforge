@@ -3,7 +3,7 @@
  * (offsets from the voice's base), reason, status and texture overrides. Settings of other
  * voices stay when the voice in use changes.
  */
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { SPEECH_VOICE_TYPES } from "@/shared/id-scheme";
 import {
@@ -59,17 +59,17 @@ export async function getChapterStyle(
   const ch = await childIn(db, chapter, owned.id, chapterId);
   const [style] = await db.select().from(chapterStyle).where(eq(chapterStyle.chapterId, ch.id));
   const all = await db
-    .select({
-      id: voice.id,
-      code: voice.code,
-      name: voice.name,
-      type: voice.type,
-      content: voice.content,
-    })
+    .select({ id: voice.id, code: voice.code, name: voice.name, type: voice.type })
     .from(voice)
     .where(eq(voice.bookId, owned.id))
     .orderBy(asc(voice.code));
-  const inUse = style?.voiceId ? all.find((v) => v.id === style.voiceId) : undefined;
+  // Only the voice in use needs its dimensions.
+  const [inUse] = style?.voiceId
+    ? await db
+        .select({ id: voice.id, code: voice.code, name: voice.name, content: voice.content })
+        .from(voice)
+        .where(eq(voice.id, style.voiceId))
+    : [];
   let setting: SettingRow | null = null;
   if (inUse) {
     [setting = null] = await db
@@ -362,13 +362,4 @@ export async function textureOverrideOp(
     );
     return { version: next };
   });
-}
-
-/** Chapters (by id) that use any of the given voices, for messages and "used in". */
-export async function chaptersUsing(db: Db, voiceIds: readonly string[]) {
-  if (voiceIds.length === 0) return [];
-  return db
-    .select({ chapterId: chapterStyle.chapterId, voiceId: chapterStyle.voiceId })
-    .from(chapterStyle)
-    .where(inArray(chapterStyle.voiceId, [...voiceIds]));
 }

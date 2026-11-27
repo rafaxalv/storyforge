@@ -3,7 +3,7 @@
  * next number; the history diffs each snapshot with the one before. Snapshots are never
  * updated (there is no update path).
  */
-import { asc, count, desc, eq } from "drizzle-orm";
+import { count, desc, eq } from "drizzle-orm";
 import {
   ChangeLogLine,
   VOICE_LIMITS,
@@ -97,6 +97,9 @@ export async function saveVersion(
   });
 }
 
+/** How many versions the history shows (newest first). */
+export const HISTORY_SHOWN = 50;
+
 export interface HistoryItem {
   id: string;
   number: string;
@@ -115,18 +118,24 @@ export async function voiceHistory(
   const db = getDb();
   const row = await childIn(db, voice, owned.id, voiceId);
   const started = performance.now();
-  const versions = await db
-    .select()
-    .from(voiceVersion)
-    .where(eq(voiceVersion.voiceId, row.id))
-    .orderBy(asc(voiceVersion.major), asc(voiceVersion.minor));
-  const items = versions.map((v, i) => ({
-    id: v.id,
-    number: formatVersion(v),
-    changeLog: v.changeLog,
-    createdAt: v.createdAt,
-    diff: diffVoices(versions[i - 1]?.snapshot ?? null, v.snapshot),
-  }));
+  // The newest HISTORY_SHOWN versions, plus the one before them as the first diff's base.
+  const versions = (
+    await db
+      .select()
+      .from(voiceVersion)
+      .where(eq(voiceVersion.voiceId, row.id))
+      .orderBy(desc(voiceVersion.major), desc(voiceVersion.minor))
+      .limit(HISTORY_SHOWN + 1)
+  ).reverse();
+  const items = versions
+    .map((v, i) => ({
+      id: v.id,
+      number: formatVersion(v),
+      changeLog: v.changeLog,
+      createdAt: v.createdAt,
+      diff: diffVoices(versions[i - 1]?.snapshot ?? null, v.snapshot),
+    }))
+    .slice(-HISTORY_SHOWN);
   voicesLog().debug(
     {
       event: "voice.diff",

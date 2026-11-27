@@ -2,7 +2,7 @@
  * Voices: create (empty or a copy), read, edit their working copy part by part, delete.
  * Every edit goes through `editVoice` (core.ts).
  */
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { DIMENSIONS } from "@/shared/framework";
 import { VOICE_TYPES, isVoiceId, voiceIdHint, type VoiceType } from "@/shared/id-scheme";
@@ -186,7 +186,13 @@ export async function getVoice(
       .select({ id: chapter.id, code: chapter.code })
       .from(chapterStyle)
       .innerJoin(chapter, eq(chapter.id, chapterStyle.chapterId))
-      .where(and(eq(chapterStyle.bookId, owned.id), eq(chapterStyle.voiceId, row.id)))
+      .where(
+        and(
+          eq(chapterStyle.bookId, owned.id),
+          eq(chapterStyle.voiceId, row.id),
+          isNull(chapter.removedAt),
+        ),
+      )
       .orderBy(asc(chapter.code)),
     db
       .select({ id: character.id, name: character.name })
@@ -466,10 +472,12 @@ export async function listOp(
 export async function deleteVoice(actor: Actor, bookId: unknown, voiceId: unknown): Promise<void> {
   await withBook(actor, bookId, "voices.delete", async (tx, owned) => {
     const row = await childIn(tx, voice, owned.id, voiceId);
+    // Chapters removed in the outline don't block: they lose the voice with it.
     const [{ n } = { n: 0 }] = await tx
       .select({ n: count() })
       .from(chapterStyle)
-      .where(eq(chapterStyle.voiceId, row.id));
+      .innerJoin(chapter, eq(chapter.id, chapterStyle.chapterId))
+      .where(and(eq(chapterStyle.voiceId, row.id), isNull(chapter.removedAt)));
     if (n > 0) {
       voicesLog().warn(
         {
@@ -485,24 +493,11 @@ export async function deleteVoice(actor: Actor, bookId: unknown, voiceId: unknow
         `${n === 1 ? "One chapter uses" : `${n} chapters use`} this voice. Give ${n === 1 ? "it" : "them"} another voice first.`,
       );
     }
+    await tx.update(chapterStyle).set({ voiceId: null }).where(eq(chapterStyle.voiceId, row.id));
     await tx.delete(voice).where(eq(voice.id, row.id));
     voicesLog().info(
       { event: "voice.deleted", userId: actor.userId, bookId: owned.id, voiceId: row.id },
       "voice deleted",
     );
   });
-}
-
-/** Voices of the book by code, for links from character entries. */
-export async function voicesByCode(
-  db: Db,
-  bookId: string,
-  codes: readonly string[],
-): Promise<Map<string, { id: string; type: VoiceType }>> {
-  if (codes.length === 0) return new Map();
-  const rows = await db
-    .select({ id: voice.id, code: voice.code, type: voice.type })
-    .from(voice)
-    .where(and(eq(voice.bookId, bookId), inArray(voice.code, [...new Set(codes)])));
-  return new Map(rows.map((r) => [r.code, { id: r.id, type: r.type }]));
 }

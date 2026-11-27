@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Actor } from "@/server/auth/actor";
 import { BookValidationError, Conflict } from "@/server/books/core";
 import { addLanguage, removeLanguage } from "@/server/books/languages";
-import { createChapter } from "@/server/books/structure";
+import { createChapter, removeChapter } from "@/server/books/structure";
 import { deleteBook, getBookHeader } from "@/server/books/books";
 import { createEntry } from "@/server/library/characters";
 import { setChapterVoice } from "@/server/voices/chapter-style";
@@ -495,6 +495,16 @@ describe("voices: Delete a voice", () => {
     const err = await rejects(() => deleteVoice(alice, book, id), BookValidationError);
     expect(err.message).toMatch(/2 chapters use this voice/);
     expect(await listVoices(alice, book)).toHaveLength(1);
+  });
+
+  it("a chapter removed in the outline does not block deleting its voice", async () => {
+    const id = await narrator();
+    const ch = await createChapter(alice, book, { code: "01", titles: { EN: "One" } });
+    await setChapterVoice(alice, book, ch.id, id);
+    await removeChapter(alice, book, ch.id);
+    expect((await getVoice(alice, book, id)).usedIn.chapters).toEqual([]);
+    await deleteVoice(alice, book, id);
+    expect(await listVoices(alice, book)).toEqual([]);
   });
 
   it("Delete an unused speech voice: the character keeps the code, with no voice", async () => {

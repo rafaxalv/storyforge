@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
 import { DimSlider } from "@/client/dim-slider";
 import type { Dimension } from "@/shared/framework";
 import { SCENE_LEVEL } from "@/shared/framework";
@@ -30,15 +31,21 @@ export function SaveQueue({ version, children }: { version: number; children: Re
   useEffect(() => {
     if (version > current.current) current.current = version;
   }, [version]);
-  const run = useCallback<Run>((save) => {
-    const next = chain.current.then(async () => {
-      const result = await save(current.current);
-      if (typeof result.version === "number") current.current = result.version;
-      return result;
-    });
-    chain.current = next.catch(() => undefined);
-    return next;
-  }, []);
+  const router = useRouter();
+  const run = useCallback<Run>(
+    (save) => {
+      const next = chain.current.then(async () => {
+        const result = await save(current.current);
+        if (typeof result.version === "number") current.current = result.version;
+        // Changed elsewhere: fetch the page again; its newer version replaces ours.
+        if (result.conflict) router.refresh();
+        return result;
+      });
+      chain.current = next.catch(() => undefined);
+      return next;
+    },
+    [router],
+  );
   return <QueueContext.Provider value={run}>{children}</QueueContext.Provider>;
 }
 
@@ -279,8 +286,13 @@ export function TuneSlider({
             type="checkbox"
             checked={override}
             onChange={(e) => {
+              if (!e.target.checked && outside) {
+                setMessage(
+                  `Move this value back inside ${voiceDim.min}–${voiceDim.max} before removing the override.`,
+                );
+                return;
+              }
               setOverride(e.target.checked);
-              if (!e.target.checked && outside) void save(voiceDim.base, false);
             }}
           />{" "}
           Override the voice&apos;s range

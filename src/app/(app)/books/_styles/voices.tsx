@@ -142,7 +142,7 @@ export async function VoicesSection({
             <span className="pid">{page.voice.code}</span>
           </div>
           <ActionForm
-            key={`${page.voice.id}:${page.voice.version}`}
+            key={page.voice.id}
             action={voiceProfileAction}
             hidden={{ bookId, id: page.voice.id, version: String(page.voice.version) }}
             submit="Save"
@@ -253,7 +253,7 @@ async function VoiceMain({
     body = (
       <>
         <ActionForm
-          key={`tags:${voice.version}`}
+          key={`tags:${voice.id}`}
           action={voiceProfileAction}
           hidden={{ bookId, id: voice.id, version: String(voice.version) }}
           submit="Save tags"
