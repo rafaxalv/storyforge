@@ -50,7 +50,7 @@
   - A10: conflict writes nothing, an in-use delete is refused, a narrowed range keeps chapter values (integration);
 
   verify each listed test passes
-- [ ] 6.5 Run the full suite (`npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`) and execute test-plan.md; every row `pass`
+- [x] 6.5 Run the full suite (`npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`) and execute test-plan.md; every row `pass`
 
 ## 7. Docs
 

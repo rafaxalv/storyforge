@@ -69,7 +69,7 @@ Prerequisites: Postgres up (`docker-compose up -d`) and `npm run db:migrate`. E2
 | T14 | book-profile: Remove a language with voice layers | Remove PT-BR from the Profile after T5 | Warning names voice layers; voices keep EN and show no PT-BR layer; History snapshots unchanged | playwright | pass (warning in the Profile names "its language layer in every voice"; the removal itself in `voices.test.ts`, not run on the demo book to keep its PT-BR titles) |
 | T15 | Desk look | Writing styles and the chapter panel at 1300 px light and dark and at 375 px; compare with `lab.png` and `ch.png` | Desk top bar, voice list, slider track, band, ring and dots; no horizontal scroll at 375 px | playwright | pass (dark and light at 1300 px; 375 px: no page scroll on Profile, Rules, EN, History, Author Library and the chapter panel, after fixing the score rows) |
 | T16 | Security: dependencies and rendering | `npm audit --omit=dev --audit-level=high`; `grep -r dangerouslySetInnerHTML src/`; a rule text `<script>alert(1)</script>` | No high advisories, no new dependencies; no matches; the rule shows as text | console | pass (4 moderate, none high; package files unchanged; 0 matches; the script-like title rendered as text in `voices.spec.ts`) |
-| T17 | CI | Push `epic/e04-voices` (with the author's OK) | All CI jobs green | manual | todo |
+| T17 | CI | Push `epic/e04-voices` (with the author's OK) | All CI jobs green | manual | pass (run 46052698082: check and image green; 53 test files incl. the S3 contract, e2e green) |
 
 ## Observability checks
 
@@ -85,6 +85,6 @@ Prerequisites: Postgres up (`docker-compose up -d`) and `npm run db:migrate`. E2
 ## Exit criteria
 
 - [x] Automated tests green (455 unit + integration with `S3_TEST_ENDPOINT`, 27 e2e)
-- [ ] All interactive cases `pass` (T17 waits for the push)
+- [x] All interactive cases `pass`
 - [x] Observability checks visible
 - [x] No known regressions in previously closed epics (E00–E03 suites and their e2e)
