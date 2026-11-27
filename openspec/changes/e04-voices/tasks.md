@@ -54,4 +54,4 @@
 
 ## 7. Docs
 
-- [ ] 7.1 Write `doc/voices.md` (findability header: files, entrypoints, loggers, events, specs; how it works; the cowriter mapping for E07; known gaps such as no sample sentences on slider tips and no blend until E09), add it to `doc/README.md`, and add the voices conventions to `openspec/config.yaml` context; verify `grep -l "src/server/voices" doc/*.md` finds the doc
+- [x] 7.1 Write `doc/voices.md` (findability header: files, entrypoints, loggers, events, specs; how it works; the cowriter mapping for E07; known gaps such as no sample sentences on slider tips and no blend until E09), add it to `doc/README.md`, and add the voices conventions to `openspec/config.yaml` context; verify `grep -l "src/server/voices" doc/*.md` finds the doc

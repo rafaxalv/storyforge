@@ -160,12 +160,14 @@ scenario(id, book_id, place, period, body jsonb) ; scenario_spot(id, scenario_id
 colour_script(book_id, body jsonb)
 lexicon_entry(id, book_id, key, terms jsonb /*lang->term*/, notes jsonb /*lang->note*/)
 
-voice(id, book_id, code /*NARR-MAIN*/, name, type, tags jsonb, status)
-voice_version(id, voice_id, version, dims jsonb /*1..31: base,min,max,note*/, rules jsonb,
-              texture jsonb, layers jsonb /*lang->layer*/, change_note, created_at)
-author_library_entry(id, book_id, public_author_id?, name, scores jsonb, portrait, fit_notes)
-chapter_style(chapter_id, voice_in_use_id)
-chapter_voice_setting(chapter_id, voice_id, tuning jsonb, reason, status, texture_overrides jsonb)
+voice(id, book_id, code /*NARR-MAIN, never changes*/, type, name, status,
+      content jsonb /*working copy: tags, dims 1..31 {base,min,max,note}, rules, references,
+                     texture, layers lang->layer*/, content_hash, version /*edit counter*/)
+voice_version(id, voice_id, major, minor /*0.1, 0.2 … 1.0*/, change_log, snapshot jsonb, content_hash, created_at)
+author_library_entry(id, book_id, name, work, tags jsonb, portrait, source,
+                     scores jsonb /*31 × {score, reason} | null*/)   -- public_author_id comes with E09
+chapter_style(chapter_id, voice_id /*in use; ON DELETE NO ACTION*/)
+chapter_voice_setting(chapter_id, voice_id, tuning jsonb, overrides int[], reason, status, texture jsonb, version)
 voice_lab_test(id, book_id, voice_id, profile jsonb, chapter_id?, langs, paragraphs jsonb, note, created_at)
 
 draft(id, chapter_id, voice_id)                                 -- one per chapter per narrator voice
