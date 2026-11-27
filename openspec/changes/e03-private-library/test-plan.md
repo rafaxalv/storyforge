@@ -41,7 +41,7 @@ Prerequisites: Postgres up (`docker-compose up -d`), `npm run db:migrate`. The f
 | T11 | Desk look | Library sections at 1300 px light and dark and at 375 px; compare with the Desk's `lab.png` | Desk top bar, panel, mono ids, chips, field labels; panel after content on narrow screens; no horizontal scroll | playwright | pass (section switcher moves above the page on narrow screens; colour script overflow fixed during the run; every section 375 px wide) |
 | T12 | research-library: Clean-up | Upload a file, delete the book, run the worker; then upload again and delete the account; plant an orphan file and run the sweep | Storage prefix empty after the purge; account purge removes the user prefix; sweep removes only the orphan | console | pass (worker: `library.files.purge` deleted 2; sweep queued by hand scanned 1, deleted the orphan; account purge ran steps books and files after its 60 s delay; `.storage` empty) |
 | T13 | Security: dependencies | `npm audit --omit=dev --audit-level=high`; pins in package.json; `grep -r dangerouslySetInnerHTML src/` | No high advisories; exact versions; no matches | console | pass (4 moderate, none high; `@aws-sdk/client-s3` 3.1166.0, `@tiptap/extension-table` 3.32.3) |
-| T14 | CI | Push `epic/e03-private-library` (with the author's OK) | All CI jobs green, the S3 contract test included | manual | todo |
+| T14 | CI | Push `epic/e03-private-library` (with the author's OK) | All CI jobs green, the S3 contract test included | manual | pass (run 46017601722: check and image green; 362 unit + integration tests, `s3-contract.test.ts` ran) |
 
 ## Observability checks
 
@@ -57,6 +57,6 @@ Prerequisites: Postgres up (`docker-compose up -d`), `npm run db:migrate`. The f
 ## Exit criteria
 
 - [x] Automated tests green locally (216 unit, 146 integration with `S3_TEST_ENDPOINT`, 22 e2e)
-- [ ] All interactive cases `pass` (T14 waits for the push)
+- [x] All interactive cases `pass`
 - [x] Observability checks visible
 - [x] No known regressions in previously closed epics (E00–E02 suites and their e2e)

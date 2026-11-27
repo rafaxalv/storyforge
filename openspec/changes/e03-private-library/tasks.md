@@ -10,7 +10,7 @@
 
 - [x] 2.1 Env: `STORAGE_DRIVER`, `STORAGE_DIR`, `S3_*`, `UPLOAD_QUOTA_MB` with production rules (s3 required, all S3 vars set) and secret redaction; `.env.example` and CI env; verify env unit tests
 - [x] 2.2 `src/server/storage/`: `Storage` interface, fs driver (path containment), s3 driver, key builder from ids, `sniff()`, safe download names; verify unit tests (sniff samples incl. SVG/HTML polyglots, key containment, names)
-- [ ] 2.3 S3 driver contract test against an S3-compatible test server (choose and digest-pin the image; `docker run` step in CI with generated test credentials; skipped locally when `S3_TEST_ENDPOINT` is unset, documented); verify green in CI
+- [x] 2.3 S3 driver contract test against an S3-compatible test server (choose and digest-pin the image; `docker run` step in CI with generated test credentials; skipped locally when `S3_TEST_ENDPOINT` is unset, documented); verify green in CI
 
 ## 3. Database
 
@@ -59,7 +59,7 @@
   - A10: storage failure rollback and sweep safety;
 
   verify each listed test passes
-- [ ] 7.5 Run the full suite (`npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`) and execute test-plan.md; every row `pass`
+- [x] 7.5 Run the full suite (`npm run lint && npm run typecheck && npm test && npm run build && npm run test:e2e`) and execute test-plan.md; every row `pass`
 
 ## 8. Docs
 
