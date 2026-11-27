@@ -24,7 +24,7 @@ Source: [PRD.md](PRD.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · Changes: `open
 | E01 | Accounts & auth | `e01-auth` | E00 | done | [auth.md](doc/auth.md) |
 | E02 | Book profile & structure | `e02-book-profile` | E01 | done | [book-profile.md](doc/book-profile.md) |
 | E03 | Private library | `e03-private-library` | E02 | done | [private-library.md](doc/private-library.md) |
-| E04 | Voices & chapter writing styles | `e04-voices` | E03 | review | [voices.md](doc/voices.md) |
+| E04 | Voices & chapter writing styles | `e04-voices` | E03 | done | [voices.md](doc/voices.md) |
 | E05 | Chapter plan & scene cards | `e05-plan-scenes` | E03, E04 | todo | — |
 | E06 | Drafts & manuscript editor | `e06-draft-editor` | E04, E05 | todo | — |
 | E07 | Cowriter import & export | `e07-cowriter-io` | E06 | todo | — |
