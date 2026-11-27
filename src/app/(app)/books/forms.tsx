@@ -370,8 +370,8 @@ export function LanguageRow({
         <details style={{ marginTop: 6 }}>
           <summary className="small">Remove…</summary>
           <p className="small">
-            Removing {code} also removes its part and chapter titles and its lexicon terms and
-            notes.
+            Removing {code} also removes its part and chapter titles, its lexicon terms and notes,
+            and its language layer in every voice (saved voice versions keep theirs).
           </p>
           <ItemButton
             bookId={bookId}

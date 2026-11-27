@@ -40,7 +40,7 @@
 - [x] 6.1 Unit: `id-scheme` voice ids, `texture-measures`, `voice` (schema limits, offsets, targets, version numbers, diff, tuning rule), all in `tests/unit/voice.test.ts`; verify green
 - [x] 6.2 Integration: `voices.test.ts` (versions and the book-profile language removal included), `chapter-style.test.ts`, `author-library.test.ts`, the character link through `getVoice` used-in (the link itself in e2e), `voices-access.test.ts` (`twoUsers` across every new function, plus ids from another book), and the voices flow in `log-hygiene.test.ts`; verify green
 - [x] 6.3 E2E: `tests/e2e/voices.spec.ts` (create a narrator and a speech voice, set dimensions, add a rule, an offset and a texture target, save two versions and see the diff, Author Library entry, chapter voice and tuning with an override and a reason, switch and switch back, character link); verify green
-- [ ] 6.4 Security checks from design.md, each covered:
+- [x] 6.4 Security checks from design.md, each covered:
   - A01: other author and foreign ids on every function (`voices-access.test.ts`);
   - A03: audit clean, no new dependencies (test-plan row);
   - A05: texts rendered as text, so a sentinel `<script>` in a rule shows as text (e2e) and `grep dangerouslySetInnerHTML` finds nothing; unknown measure labels refused (unit);
