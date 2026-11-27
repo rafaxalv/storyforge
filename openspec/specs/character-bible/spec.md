@@ -24,7 +24,7 @@ An entry SHALL be of kind character, group entry (several minor characters in on
 - **THEN** the panel shows Luzia in that group with a mono voice code, and her page shows the bullets and chapter pointers 01, 02, INT
 
 ### Requirement: Entry details
-An entry SHALL also have optional names by stage (up to 12 pairs of stage and name), an optional speech-voice code in the voice code form (capital letters, digits and hyphens, for example `CHAR-LUZIA-SPEECH`; linked to the voice once voices exist) and optional chapter pointers to chapters of this book.
+An entry SHALL also have optional names by stage (up to 12 pairs of stage and name), an optional speech-voice code in the voice code form (capital letters, digits and hyphens, for example `CHAR-LUZIA-SPEECH`) and optional chapter pointers to chapters of this book. The entry form SHALL offer the book's character and base speech voices, and still accept a code that has no voice yet. When the book has a voice with the entry's code, the code SHALL link to that voice; otherwise it SHALL be shown as having no voice yet.
 
 #### Scenario: Names by stage
 - **WHEN** the owner gives an entry the stages "ch. 1–3: the menino" and "ch. 4–9: the soldier"
@@ -37,6 +37,14 @@ An entry SHALL also have optional names by stage (up to 12 pairs of stage and na
 #### Scenario: Invalid voice code
 - **WHEN** the owner enters the speech-voice code `luzia speech`
 - **THEN** a validation message asks for capital letters, digits and hyphens (for example `CHAR-LUZIA-SPEECH`)
+
+#### Scenario: Linked speech voice
+- **WHEN** Luzia's entry has `CHAR-LUZIA-SPEECH` and the book has that voice
+- **THEN** her page shows the code as a link that opens the voice in Writing styles
+
+#### Scenario: Speech voice not created yet
+- **WHEN** Luzia's entry has `CHAR-LUZIA-SPEECH` and the book has no such voice
+- **THEN** her page shows the code with "no voice yet"
 
 ### Requirement: Continuity record
 The Continuity section SHALL hold facts the book's text has established. Each fact SHALL have a category (character, place, object, date, money, open thread), a text of 1–2,000 characters, zero or more paragraph references in the book's ID scheme (`03.014`, `00.001`, `INT.002`, `03.014a`), and optionally one character entry. A book SHALL have at most 5,000 facts.
