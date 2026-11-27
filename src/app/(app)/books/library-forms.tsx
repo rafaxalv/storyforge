@@ -32,6 +32,8 @@ export function ActionForm({
   children,
   testId,
   label,
+  resetOnOk,
+  submitClass = "btn primary",
 }: {
   action: FormAction;
   hidden: Record<string, string>;
@@ -40,9 +42,12 @@ export function ActionForm({
   children: ReactNode;
   testId?: string;
   label?: string;
+  /** Start fresh after success (default: when the form creates something, i.e. has no `id`). */
+  resetOnOk?: boolean;
+  submitClass?: string;
 }) {
   const [state, run, pending] = useActionState<ActionState, FormData>(action, {});
-  const creates = !hidden.id;
+  const creates = resetOnOk ?? !hidden.id;
   // A fresh form (and fresh editors) after something was created.
   const [generation, setGeneration] = useState(0);
   useEffect(() => {
@@ -66,7 +71,7 @@ export function ActionForm({
       ))}
       {children}
       <div className="row">
-        <button type="submit" className="btn primary" disabled={pending}>
+        <button type="submit" className={submitClass} disabled={pending}>
           {pending ? "Saving…" : submit}
         </button>
       </div>

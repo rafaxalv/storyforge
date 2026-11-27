@@ -1,2 +1,0 @@
-checkpoints:
-  plan: { approved: 2026-11-27, notes: "approved as presented (explicit Save version with 0.1 steps; overrides outside the range need a reason, per the PRD; plain-text voice fields)" }

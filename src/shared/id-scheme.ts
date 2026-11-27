@@ -53,6 +53,53 @@ export const PARAGRAPH_ID_HINT =
 export const VOICE_CODE = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*$/;
 export const VOICE_CODE_HINT = "Capital letters, digits and hyphens, e.g. CHAR-LUZIA-SPEECH";
 
+/** Voice types, as cowriter's voice index names them. */
+export const VOICE_TYPES = [
+  "narrator",
+  "author",
+  "base-voice",
+  "base-speech",
+  "character-speech",
+  "document",
+] as const;
+export type VoiceType = (typeof VOICE_TYPES)[number];
+
+export const VOICE_TYPE_LABEL: Readonly<Record<VoiceType, string>> = {
+  narrator: "Narrator",
+  author: "Author voice",
+  "base-voice": "Base voice",
+  "base-speech": "Base speech",
+  "character-speech": "Character speech",
+  document: "Document voice",
+};
+
+/** Speech voices are spoken by characters; they are never a chapter's voice. */
+export const SPEECH_VOICE_TYPES: readonly VoiceType[] = ["base-speech", "character-speech"];
+
+const VOICE_ID_RULE: Readonly<Record<VoiceType, { test: RegExp; example: string }>> = {
+  narrator: { test: /^NARR-[A-Z0-9]/, example: "NARR-MAIN" },
+  author: { test: /^AUTHOR-[A-Z0-9]/, example: "AUTHOR-MAIN" },
+  "base-voice": { test: /^BASE-[A-Z0-9]/, example: "BASE-LETTERS" },
+  "base-speech": { test: /^BASE-[A-Z0-9]/, example: "BASE-SPEECH-SLAVES" },
+  "character-speech": { test: /^CHAR-[A-Z0-9-]+-SPEECH$/, example: "CHAR-LUZIA-SPEECH" },
+  document: { test: /^DOC-[A-Z0-9]/, example: "DOC-LETTERS" },
+};
+
+/** The expected id form for a type, e.g. "an id like CHAR-LUZIA-SPEECH". */
+export function voiceIdHint(type: VoiceType): string {
+  return `Capital letters, digits and hyphens (3–40), like ${VOICE_ID_RULE[type].example}`;
+}
+
+/** Whether `code` is a valid voice id for `type` (`NARR-…`, `CHAR-…-SPEECH`, …). */
+export function isVoiceId(code: string, type: VoiceType): boolean {
+  return (
+    code.length >= 3 &&
+    code.length <= 40 &&
+    VOICE_CODE.test(code) &&
+    VOICE_ID_RULE[type].test.test(code)
+  );
+}
+
 /** A scenario key: a place slug, optionally `--` and a period slug (`cachoeira--1868-1877`). */
 export const SCENARIO_KEY = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
 export const SCENARIO_KEY_HINT =

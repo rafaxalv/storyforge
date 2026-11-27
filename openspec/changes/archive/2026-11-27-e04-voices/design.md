@@ -54,7 +54,7 @@ What cowriter does:
      - `version` is the edit counter for conflicts.
      - `content_hash` is the sha256 of the canonical JSON of name, status and content. "Changed since" compares it with the last version's hash.
    - **`voice_version`:** `id, voice_id → voice ON DELETE CASCADE, book_id, major, minor, change_log, snapshot jsonb, content_hash, created_at`. Unique `(voice_id, major, minor)`. The snapshot holds name, status, type and content, and is immutable.
-   - **`chapter_style`:** `chapter_id pk → chapter ON DELETE CASCADE, book_id, voice_id → voice ON DELETE RESTRICT null`.
+   - **`chapter_style`:** `chapter_id pk → chapter ON DELETE CASCADE, book_id, voice_id → voice ON DELETE NO ACTION null`. NO ACTION rather than RESTRICT: it is checked at the end of the statement, so deleting a book (which cascades to both voices and chapter styles in one statement) still works, while deleting a voice in use directly still fails.
    - **`chapter_voice_setting`:** `chapter_id → chapter ON DELETE CASCADE, voice_id → voice ON DELETE CASCADE, book_id, tuning jsonb {dim: offset}, overrides int[], reason, status to_settle|settled, texture jsonb [{measure, target, low, high}], version, updated_at`. Primary key `(chapter_id, voice_id)`.
    - **`author_library_entry`:** `id, book_id, name, work, tags jsonb {person, addressedTo, form, literacy}, portrait, source, scores jsonb (31 × {score, reason} | null), created_at, updated_at`. Unique `(book_id, lower(name))`.
    - Why a jsonb working copy rather than tables per rule or dimension: a voice is read and versioned as a whole, snapshots need the same shape, and E07 maps it to one file. Each write parses the result with one zod schema, so the shape is enforced at the boundary.
@@ -106,7 +106,7 @@ What cowriter does:
    - **Voice page:** "Used in" lists chapters (narrators) or characters (speech voices) by code.
    - **References:** a reference or blend author may carry an `authorId`. Deleting an Author Library entry strips that id from every voice's working copy in the same transaction; snapshots keep it, and the renderer treats unknown ids as unlinked.
 9. **Languages.** Layers are keyed by language code, and a missing key means an empty layer, so adding a language needs no write. `removeLanguage` also deletes the key from each voice's `content.layers` and rehashes, in the same transaction as titles and lexicon. Snapshots are untouched. The removal warning names voice layers.
-10. **Clean-up.** Every new row cascades from `book` (and so from account deletion through E01's purge). There are no files and no new purge step. Deleting a voice is refused while `chapter_style` points at it (checked in the domain with a count for the message, with `RESTRICT` as the backstop). Its settings and versions cascade.
+10. **Clean-up.** Every new row cascades from `book` (and so from account deletion through E01's purge). There are no files and no new purge step. Deleting a voice is refused while a chapter that is not removed uses it (checked in the domain with a count for the message, with the NO ACTION foreign key as the backstop). Chapters removed in the outline lose the voice with it. Its settings and versions cascade.
 11. **Module** `src/server/voices/`: `voices.ts`, `versions.ts`, `chapter-style.ts`, `author-library.ts`, `log.ts`. Limits are checked in the locked transaction:
    - 50 voices per book;
    - 500 versions per voice;

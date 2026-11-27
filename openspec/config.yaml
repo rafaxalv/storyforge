@@ -34,6 +34,14 @@ context: |
   removed by the book's files purge job, the account purge's files step and the daily library.files.sweep.
   Library pages live in src/app/(app)/books/_library/ (one section component each, LibraryShell, ?sel=); forms use
   ActionForm (library-forms.tsx), which keeps typed values when the server refuses them.
+  Voices (E04): voices, versions, chapter writing styles and the Author Library go through src/server/voices; a voice's
+  working copy is one jsonb parsed by VoiceContent (src/shared/voice.ts) and every change goes through editVoice /
+  writeVoiceContent (book lock, stale check, hash, version bump); Save version snapshots it (0.1 steps, immutable rows,
+  paragraphs reference voice_version.id). The framework (src/shared/framework.ts) and cowriter's texture measure labels
+  (src/shared/texture-measures.ts) are fixed in code. A chapter has one voice in use (chapter_style) and per-voice
+  settings (chapter_voice_setting); tuning goes through checkTuning (range, override + reason, scene dims 19/20/27-30
+  locked). Writing styles pages live in src/app/(app)/books/_styles/; sliders use DimSlider (src/client/dim-slider.tsx)
+  inside a SaveQueue.
   UI reference (author, 2026-11-20): every page looks and works "more or less" like cowriter's Manuscript Desk
   (rafaxalv/cowriter tools/manuscript-editor/index.html + README): Desk top bar with segmented tabs in Desk order
   (Concept, Research, Writing styles, Chapters, Scenes, Draft, Book; Profile last), left settings panel for the

@@ -5,6 +5,7 @@ import type { Actor } from "../auth/actor";
 import { NotFound } from "../auth/actor";
 import { bookLanguage, chapter, part } from "../db/schema";
 import { stripLexiconLanguage } from "../library/lexicon";
+import { stripVoiceLanguage } from "../voices/voices";
 import {
   BookValidationError,
   booksLog,
@@ -142,6 +143,7 @@ export async function removeLanguage(
       );
     await tx.delete(bookLanguage).where(eq(bookLanguage.id, lang.id));
     const lexiconStripped = await stripLexiconLanguage(tx, owned.id, lang.code);
+    const voiceLayers = await stripVoiceLanguage(tx, owned.id, lang.code);
     const stripped = await Promise.all(
       [part, chapter].map((t) =>
         tx
@@ -164,6 +166,7 @@ export async function removeLanguage(
         code: lang.code,
         titlesStripped: stripped.reduce((n, rows) => n + rows.length, 0),
         lexiconStripped,
+        voiceLayers,
       },
       "language removed",
     );

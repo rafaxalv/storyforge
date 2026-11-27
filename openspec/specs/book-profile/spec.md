@@ -69,7 +69,7 @@ A book SHALL have between 1 and 10 languages, each with a code unique in the boo
 - **THEN** it is refused with a message explaining the limit
 
 ### Requirement: Author can manage book languages
-The owner SHALL be able to add, rename and reorder languages, change which one is written-first, and remove any language except the written-first one. Removing a language SHALL remove its part and chapter titles and its lexicon terms and notes, after the owner confirms.
+The owner SHALL be able to add, rename and reorder languages, change which one is written-first, and remove any language except the written-first one. Removing a language SHALL remove its part and chapter titles, its lexicon terms and notes, and its language layer in every voice, after the owner confirms. The confirmation SHALL name what will be removed.
 
 #### Scenario: Add and reorder
 - **WHEN** the owner of a book with EN adds PT-BR "Português (Brasil)" and moves it above EN
@@ -94,6 +94,10 @@ The owner SHALL be able to add, rename and reorder languages, change which one i
 #### Scenario: Remove a language with lexicon notes
 - **WHEN** the owner removes PT-BR after confirming, and lexicon entries had PT-BR terms or notes
 - **THEN** those entries keep their other languages and show no PT-BR term or note
+
+#### Scenario: Remove a language with voice layers
+- **WHEN** the owner removes PT-BR after confirming, and voices had PT-BR language layers
+- **THEN** those voices keep their other layers and show no PT-BR layer, and their saved versions are unchanged
 
 ### Requirement: Author can manage standing rules
 A book SHALL have up to 100 standing rules, each a rich-text body (1–10,000 characters of text). Rules SHALL be shown numbered from 1 in their order, each with the date it was last changed. The owner SHALL be able to add, edit, reorder and delete rules; numbers SHALL follow the current order.

@@ -1,0 +1,7 @@
+checkpoints:
+  plan: { approved: 2026-11-27, notes: "approved as presented (explicit Save version with 0.1 steps; overrides outside the range need a reason, per the PRD; plain-text voice fields)" }
+  validate: { approved: 2026-11-27, notes: "approved; CI green on 2c7fa0f (run 46052698082); T14 run by test, not on the demo book" }
+review:
+  done: 2026-11-27
+  findings: "code-review (high, 4 angles): 8, all fixed; simplify (4 agents): 13 applied"
+  deferred: "shared tab shell for Library and Writing styles; OpButton folded into ItemButton; one version owner per editor (or no stale check on single-field edits); refusal logging in bookAction instead of per module; stored version diffs; slider saves without full-page revalidation; checkVoiceLimit kept for its voices.limit event"
