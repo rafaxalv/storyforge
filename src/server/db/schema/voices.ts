@@ -95,7 +95,10 @@ export const chapterStyle = pgTable(
     /** The voice in use; a voice in use cannot be deleted (NO ACTION, checked at statement end, so a book delete still cascades). */
     voiceId: uuid("voice_id").references(() => voice.id, { onDelete: "no action" }),
   },
-  (t) => [index("chapter_style_voice_idx").on(t.voiceId), index("chapter_style_book_idx").on(t.bookId)],
+  (t) => [
+    index("chapter_style_voice_idx").on(t.voiceId),
+    index("chapter_style_book_idx").on(t.bookId),
+  ],
 );
 
 export const chapterVoiceSetting = pgTable(
@@ -110,7 +113,10 @@ export const chapterVoiceSetting = pgTable(
     bookId: bookRef(),
     tuning: jsonb("tuning").$type<Tuning>().notNull().default({}),
     /** Dimensions the author allowed outside the voice's range. */
-    overrides: integer("overrides").array().notNull().default(sql`'{}'::integer[]`),
+    overrides: integer("overrides")
+      .array()
+      .notNull()
+      .default(sql`'{}'::integer[]`),
     reason: text("reason").notNull().default(""),
     status: text("status").$type<SettingStatus>().notNull().default("to_settle"),
     texture: jsonb("texture").$type<TextureOverride[]>().notNull().default([]),

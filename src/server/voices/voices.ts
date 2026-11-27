@@ -231,17 +231,17 @@ const ProfileFields = z.strictObject({
   tags: Tags.optional(),
 });
 
-export function setProfile(
+export async function setProfile(
   actor: Actor,
   bookId: unknown,
   voiceId: unknown,
   version: unknown,
   input: ProfileInput,
 ): Promise<EditResult> {
-  const f = ProfileFields.parse(
-    Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)),
-  );
   return editVoice(actor, bookId, voiceId, version, "profile", (row) => {
+    const f = ProfileFields.parse(
+      Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)),
+    );
     const c = row.content;
     if (f.whoWhen !== undefined) c.whoWhen = f.whoWhen;
     if (f.basedOn !== undefined) c.basedOn = f.basedOn;
@@ -254,7 +254,7 @@ export function setProfile(
 const DimNumber = z.number().int().min(1).max(DIMENSIONS.length);
 
 /** Sets one dimension (base, range, note), or clears it with `null`. */
-export function setDimension(
+export async function setDimension(
   actor: Actor,
   bookId: unknown,
   voiceId: unknown,
@@ -262,9 +262,9 @@ export function setDimension(
   n: unknown,
   value: unknown,
 ): Promise<EditResult> {
-  const num = DimNumber.parse(n);
-  const dim = value === null ? null : DimValue.parse(value);
   return editVoice(actor, bookId, voiceId, version, "dimension", (row) => {
+    const num = DimNumber.parse(n);
+    const dim = value === null ? null : DimValue.parse(value);
     row.content.dims[num - 1] = dim;
     return { content: row.content };
   });
@@ -297,7 +297,7 @@ async function layerOf(
 }
 
 /** Sets a free text of the voice (`field`) or of one language layer (`lang` + `field`). */
-export function setText(
+export async function setText(
   actor: Actor,
   bookId: unknown,
   voiceId: unknown,
@@ -423,7 +423,7 @@ async function listIn(
 }
 
 /** Adds, edits, removes or moves one item of a list inside the voice. */
-export function listOp(
+export async function listOp(
   actor: Actor,
   bookId: unknown,
   voiceId: unknown,
@@ -432,8 +432,9 @@ export function listOp(
 ): Promise<EditResult> {
   const path = z.enum(LIST_PATHS).parse(input.list);
   const op = z.enum(LIST_OPS).parse(input.op);
-  const item = op === "add" || op === "update" ? ITEM[path].parse(input.item) : undefined;
   return editVoice(actor, bookId, voiceId, version, PART[path], async (row, owned, tx) => {
+    const item: unknown =
+      op === "add" || op === "update" ? ITEM[path].parse(input.item) : undefined;
     const list = await listIn(tx, owned.id, row.content, path, input.lang);
     if (item && typeof item === "object" && "authorId" in item && item.authorId) {
       await childIn(tx, authorLibraryEntry, owned.id, item.authorId);

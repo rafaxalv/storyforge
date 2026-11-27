@@ -205,3 +205,126 @@ describe("research-library: Logs carry ids, kinds and counts only", () => {
     expect(all).not.toContain("example.org");
   });
 });
+
+describe("voices: Logs carry ids, kinds and counts only", () => {
+  it("never logs voice names, rules, notes, reasons, change-log lines, portraits or paragraphs", async () => {
+    const { makeAuthor, makeBook } = await import("./book-helpers");
+    const { addLanguage, removeLanguage } = await import("@/server/books/languages");
+    const { createChapter } = await import("@/server/books/structure");
+    const voices = await import("@/server/voices/voices");
+    const versions = await import("@/server/voices/versions");
+    const style = await import("@/server/voices/chapter-style");
+    const authors = await import("@/server/voices/author-library");
+    const { authorInput } = await import("./voice-helpers");
+    const { lines } = captureLogs("trace");
+    const s = (field: string) => `SENTINEL-${field}-7f3a`;
+    const alice = await makeAuthor("Alice");
+    const book = await makeBook(alice);
+    const pt = await addLanguage(alice, book, { code: "PT-BR", name: "Português" });
+    const author = await authors.createAuthor(alice, book, {
+      ...authorInput(s("author")),
+      portrait: s("portrait"),
+      scores: authorInput("x", 31).scores.map((sc) => sc && { ...sc, reason: s("reason") }),
+    });
+    const id = (
+      await voices.createVoice(alice, book, {
+        code: "NARR-KING",
+        type: "narrator",
+        name: s("name"),
+      })
+    ).id;
+    let version = (await voices.getVoice(alice, book, id)).voice.version;
+    const step = async (r: Promise<{ version: number }>) => void (version = (await r).version);
+    await step(
+      voices.setProfile(alice, book, id, version, { whoWhen: s("who"), basedOn: s("based") }),
+    );
+    await step(
+      voices.setDimension(alice, book, id, version, 8, {
+        base: 3,
+        min: 2,
+        max: 4,
+        note: s("note"),
+      }),
+    );
+    const rule = { title: s("rule"), why: s("why"), do: s("do"), dont: s("dont") };
+    await step(
+      voices.listOp(alice, book, id, version, { list: "rules.voice", op: "add", item: rule }),
+    );
+    const ref = { name: s("ref"), weight: 60, why: s("refwhy"), authorId: author.id };
+    await step(
+      voices.listOp(alice, book, id, version, { list: "references", op: "add", item: ref }),
+    );
+    await step(
+      voices.listOp(alice, book, id, version, { list: "texture.caps", op: "add", item: s("cap") }),
+    );
+    await step(
+      voices.listOp(alice, book, id, version, {
+        list: "layer.offsets",
+        lang: "EN",
+        op: "add",
+        item: { dim: 4, delta: 1, reason: s("offset") },
+      }),
+    );
+    await step(
+      voices.listOp(alice, book, id, version, {
+        list: "layer.targets",
+        lang: "EN",
+        op: "add",
+        item: { key: "fragments", target: 7.5, low: 5, high: 9, note: s("target") },
+      }),
+    );
+    await step(
+      voices.setText(alice, book, id, version, {
+        lang: "PT-BR",
+        field: "referenceParagraph",
+        value: s("para"),
+      }),
+    );
+    // a refused change logs its kind, not the value
+    await voices
+      .listOp(alice, book, id, version, {
+        list: "layer.offsets",
+        lang: "EN",
+        op: "add",
+        item: { dim: 12, delta: 1, reason: s("bad") },
+      })
+      .catch(() => undefined);
+    await versions.saveVersion(alice, book, id, { changeLog: s("log") });
+    await versions.voiceHistory(alice, book, id);
+    const ch = await createChapter(alice, book, { code: "01", titles: { EN: s("title") } });
+    await style.setChapterVoice(alice, book, ch.id, id);
+    let sv = (await style.getChapterStyle(alice, book, ch.id)).setting?.version ?? 0;
+    sv = (
+      await style.setChapterSetting(alice, book, ch.id, id, sv, { reason: s("chapter-reason") })
+    ).version;
+    sv = (await style.tuneChapter(alice, book, ch.id, id, sv, { n: 8, value: 5, override: true }))
+      .version;
+    await style
+      .tuneChapter(alice, book, ch.id, id, sv, { n: 28, value: 4, override: false })
+      .catch(() => undefined);
+    await removeLanguage(alice, book, pt.id);
+    await authors.deleteAuthor(alice, book, author.id);
+    await voices
+      .setText(alice, book, id, 1, { field: "whoWhen", value: s("stale") })
+      .catch(() => undefined);
+
+    const all = JSON.stringify(lines);
+    const events = lines.map((l) => String(l.event));
+    for (const e of [
+      "voice.created",
+      "voice.saved",
+      "voice.refused",
+      "voice.conflict",
+      "voice.version.saved",
+      "chapter.style.voice.set",
+      "chapter.tuning.saved",
+      "chapter.tuning.refused",
+      "author.entry.created",
+      "author.entry.deleted",
+      "book.language.removed",
+    ]) {
+      expect(events, e).toContain(e);
+    }
+    expect(all).not.toContain("SENTINEL");
+  });
+});

@@ -19,27 +19,27 @@
 
 ## 4. Pages and UI
 
-- [ ] 4.1 Writing styles tab in the top bar (Concept · Library · Writing styles · Chapters · Profile); `styles/[section]` routes with `?sel=` and `&part=`; panel switcher, voice list, New voice (empty or copy), empty states; verify in the browser
-- [ ] 4.2 `src/client/dim-slider.tsx` in edit and tune modes (track, five dots, band, ring, thumb, hover/focus tip, keyboard, disabled scene dims, edge hint, override toggle) with styles in `globals.css` (light and dark); verify in the browser against `ch.png`
-- [ ] 4.3 Voice page: header (version chip, changed-since chip, Save version with change-log line and major checkbox), Profile part (tags, literacy note, groups A–G with "n/7 set" and the edit-mode sliders, notes, range selects), save queue for sliders; verify in the browser
-- [ ] 4.4 Rules part (four sets with add, edit, reorder, remove; reference authors with weights total and Author Library link; neighbours; open decisions) and Texture part (blend, caps, guidance); verify in the browser
-- [ ] 4.5 Language layer parts (one per book language, in order; offsets form; texts; language rules; texture targets table with the measure select; function-word profile; reference paragraph; "not written yet" / "not measured yet"); verify in the browser
-- [ ] 4.6 History part (versions newest first with number, date, change-log line, dimension diffs, changed sections) and voice deletion with confirmation and the in-use refusal; verify in the browser
-- [ ] 4.7 Author Library section (list with "n of 31 scores", entry form with tags, portrait, source, scores by group with reasons, delete); verify in the browser
-- [ ] 4.8 Chapters tab: Writing style section in the chapter panel (voice select, status, reason, reset, tuning sliders, texture overrides) and the voice id on chapter cells; verify in the browser
-- [ ] 4.9 Character Bible: speech-voice datalist in the entry form, link or "no voice yet" on the entry page and panel; verify in the browser
-- [ ] 4.10 Desk look check: Writing styles and the chapter panel at 1300 px light and dark and at 375 px, compared with `lab.png` and `ch.png`; verify screenshots
+- [x] 4.1 Writing styles tab in the top bar (Concept · Library · Writing styles · Chapters · Profile); `styles/[section]` routes with `?sel=` and `&part=`; panel switcher, voice list, New voice (empty or copy), empty states; verify in the browser
+- [x] 4.2 `src/client/dim-slider.tsx` in edit and tune modes (track, five dots, band, ring, thumb, hover/focus tip, keyboard, disabled scene dims, edge hint, override toggle) with styles in `globals.css` (light and dark); verify in the browser against `ch.png`
+- [x] 4.3 Voice page: header (version chip, changed-since chip, Save version with change-log line and major checkbox), Profile part (tags, literacy note, groups A–G with "n/7 set" and the edit-mode sliders, notes, range selects), save queue for sliders; verify in the browser
+- [x] 4.4 Rules part (four sets with add, edit, reorder, remove; reference authors with weights total and Author Library link; neighbours; open decisions) and Texture part (blend, caps, guidance); verify in the browser
+- [x] 4.5 Language layer parts (one per book language, in order; offsets form; texts; language rules; texture targets table with the measure select; function-word profile; reference paragraph; "not written yet" / "not measured yet"); verify in the browser
+- [x] 4.6 History part (versions newest first with number, date, change-log line, dimension diffs, changed sections) and voice deletion with confirmation and the in-use refusal; verify in the browser
+- [x] 4.7 Author Library section (list with "n of 31 scores", entry form with tags, portrait, source, scores by group with reasons, delete); verify in the browser
+- [x] 4.8 Chapters tab: Writing style section in the chapter panel (voice select, status, reason, reset, tuning sliders, texture overrides) and the voice id on chapter cells; verify in the browser
+- [x] 4.9 Character Bible: speech-voice datalist in the entry form, link or "no voice yet" on the entry page and panel; verify in the browser
+- [x] 4.10 Desk look check: Writing styles and the chapter panel at 1300 px light and dark and at 375 px, compared with `lab.png` and `ch.png`; verify screenshots
 
 ## 5. Observability
 
-- [ ] 5.1 `storyforge:voices` and `storyforge:voices:chapter` loggers with the events from design.md (ids, kinds and counts only), `voiceLayers` on `books.language.removed`, `voice.diff` at debug; verify in a manual run that a slider save, a version save and a tuning refusal each log their line with the page request's `requestId`
-- [ ] 5.2 Review every new log call for names, rule texts, notes, reasons, change-log lines, portraits and paragraphs; verify with the extended sentinel log test
+- [x] 5.1 `storyforge:voices` and `storyforge:voices:chapter` loggers with the events from design.md (ids, kinds and counts only), `voiceLayers` on `books.language.removed`, `voice.diff` at debug; verify in a manual run that a slider save, a version save and a tuning refusal each log their line with the page request's `requestId`
+- [x] 5.2 Review every new log call for names, rule texts, notes, reasons, change-log lines, portraits and paragraphs; verify with the extended sentinel log test
 
 ## 6. Tests
 
-- [ ] 6.1 Unit: `id-scheme` voice ids, `texture-measures`, `voice` (schema limits, offsets, targets, version numbers, diff, tuning rule); verify green
-- [ ] 6.2 Integration: `voices.test.ts`, `voice-versions.test.ts`, `chapter-style.test.ts`, `author-library.test.ts`, the character link in `characters.test.ts`, the language removal in the book-profile tests, `voices-access.test.ts` (`twoUsers` across every new function, plus ids from another book), and the voices flow in `log-hygiene.test.ts`; verify green
-- [ ] 6.3 E2E: `tests/e2e/voices.spec.ts` (create a narrator and a speech voice, set dimensions, add a rule, an offset and a texture target, save two versions and see the diff, Author Library entry, chapter voice and tuning with an override and a reason, switch and switch back, character link); verify green
+- [x] 6.1 Unit: `id-scheme` voice ids, `texture-measures`, `voice` (schema limits, offsets, targets, version numbers, diff, tuning rule), all in `tests/unit/voice.test.ts`; verify green
+- [x] 6.2 Integration: `voices.test.ts` (versions and the book-profile language removal included), `chapter-style.test.ts`, `author-library.test.ts`, the character link through `getVoice` used-in (the link itself in e2e), `voices-access.test.ts` (`twoUsers` across every new function, plus ids from another book), and the voices flow in `log-hygiene.test.ts`; verify green
+- [x] 6.3 E2E: `tests/e2e/voices.spec.ts` (create a narrator and a speech voice, set dimensions, add a rule, an offset and a texture target, save two versions and see the diff, Author Library entry, chapter voice and tuning with an override and a reason, switch and switch back, character link); verify green
 - [ ] 6.4 Security checks from design.md, each covered:
   - A01: other author and foreign ids on every function (`voices-access.test.ts`);
   - A03: audit clean, no new dependencies (test-plan row);

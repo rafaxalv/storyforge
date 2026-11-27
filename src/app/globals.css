@@ -1474,3 +1474,14 @@ progress {
   font: 500 11px var(--font-mono);
   color: var(--accent);
 }
+.v-scores {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .score-row {
+    grid-template-columns: minmax(0, 1fr) 4.5rem;
+  }
+  .score-row input {
+    grid-column: 1 / -1;
+  }
+}

@@ -210,11 +210,11 @@ export function RuleSet({
 }
 
 function RefFields({
-  ref: r,
+  item: r,
   idp,
   authors,
 }: {
-  ref?: Reference;
+  item?: Reference;
   idp: string;
   authors: { id: string; name: string }[];
 }) {
@@ -304,7 +304,7 @@ export function RefList({
                     submit="Save"
                     label={`Edit ${r.name}`}
                   >
-                    <RefFields ref={r} idp={`${slug}-${i}`} authors={authors} />
+                    <RefFields item={r} idp={`${slug}-${i}`} authors={authors} />
                   </ActionForm>
                 </details>
                 <ItemOps
