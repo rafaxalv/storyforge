@@ -142,7 +142,10 @@ describe("voices: Texture targets (rows)", () => {
   });
 
   it.each([
-    ["an unknown measure", { key: "sentences per minute", target: 1, low: null, high: null, note: "" }],
+    [
+      "an unknown measure",
+      { key: "sentences per minute", target: 1, low: null, high: null, note: "" },
+    ],
     ["a low above the target", { key, target: 14, low: 15, high: 17, note: "" }],
     ["one end of the range only", { key, target: 14, low: 11, high: null, note: "" }],
   ])("refuses %s", (_, row) => {
@@ -167,25 +170,30 @@ describe("voices: Reference authors and the whole schema", () => {
   it("refuses unknown keys (strict schema)", () => {
     expect(VoiceContent.safeParse({ ...emptyContent(), html: "<b>" }).success).toBe(false);
     const c = emptyContent();
-    expect(
-      VoiceContent.safeParse({ ...c, rules: { ...c.rules, extra: [] } }).success,
-    ).toBe(false);
+    expect(VoiceContent.safeParse({ ...c, rules: { ...c.rules, extra: [] } }).success).toBe(false);
   });
 
   it("refuses a layer keyed by something that is not a language code", () => {
-    expect(VoiceContent.safeParse({ ...emptyContent(), layers: { en: emptyLayer() } }).success).toBe(
-      false,
-    );
+    expect(
+      VoiceContent.safeParse({ ...emptyContent(), layers: { en: emptyLayer() } }).success,
+    ).toBe(false);
   });
 
   it("refuses more than 20 rules in a set", () => {
     const c = emptyContent();
-    c.rules.voice = Array.from({ length: 21 }, (_, i) => ({ title: `r${i}`, why: "", do: "", dont: "" }));
+    c.rules.voice = Array.from({ length: 21 }, (_, i) => ({
+      title: `r${i}`,
+      why: "",
+      do: "",
+      dont: "",
+    }));
     expect(VoiceContent.safeParse(c).success).toBe(false);
   });
 
   it("canonical JSON ignores key order", () => {
-    expect(canonicalJson({ b: 1, a: [{ d: 2, c: 3 }] })).toBe(canonicalJson({ a: [{ c: 3, d: 2 }], b: 1 }));
+    expect(canonicalJson({ b: 1, a: [{ d: 2, c: 3 }] })).toBe(
+      canonicalJson({ a: [{ c: 3, d: 2 }], b: 1 }),
+    );
   });
 });
 
@@ -228,7 +236,10 @@ describe("voices: Version history (diff)", () => {
   });
 
   it("a changed note is a section, not a dimension change", () => {
-    const d = diffVoices(snap(), snap((s) => (s.content.dims[4] = dim(2, 1, 3, "new"))));
+    const d = diffVoices(
+      snap(),
+      snap((s) => (s.content.dims[4] = dim(2, 1, 3, "new"))),
+    );
     expect(d.dims).toEqual([]);
     expect(d.sections).toEqual(["Dimension notes"]);
   });
@@ -269,20 +280,32 @@ describe("chapter-writing-style: tuning rule", () => {
       ok: false,
       reason: "reason",
     });
-    const r = checkTuning(dims, { ...none, reason: "the fire" }, { n: 8, value: 5, override: true });
+    const r = checkTuning(
+      dims,
+      { ...none, reason: "the fire" },
+      { n: 8, value: 5, override: true },
+    );
     expect(r.ok && r.state).toEqual({ tuning: { "8": 2 }, overrides: [8], reason: "the fire" });
   });
 
   it("refuses scene dimensions, unset dimensions and values off the scale", () => {
-    expect(checkTuning(dims, none, { n: 28, value: 4, override: false })).toMatchObject({ reason: "scene" });
-    expect(checkTuning(dims, none, { n: 1, value: 4, override: false })).toMatchObject({ reason: "unset" });
+    expect(checkTuning(dims, none, { n: 28, value: 4, override: false })).toMatchObject({
+      reason: "scene",
+    });
+    expect(checkTuning(dims, none, { n: 1, value: 4, override: false })).toMatchObject({
+      reason: "unset",
+    });
     expect(
       checkTuning(dims, { ...none, reason: "x" }, { n: 8, value: 6, override: true }),
     ).toMatchObject({ reason: "scale" });
   });
 
   it("back to the base clears the dimension and its override", () => {
-    const r = checkTuning(dims, { tuning: { "8": 2 }, overrides: [8], reason: "x" }, { n: 8, value: 3, override: false });
+    const r = checkTuning(
+      dims,
+      { tuning: { "8": 2 }, overrides: [8], reason: "x" },
+      { n: 8, value: 3, override: false },
+    );
     expect(r.ok && r.state).toEqual({ tuning: {}, overrides: [], reason: "x" });
   });
 
@@ -290,7 +313,11 @@ describe("chapter-writing-style: tuning rule", () => {
     const narrowed = [...dims];
     narrowed[7] = dim(3, 2, 3);
     narrowed[0] = dim(3, 2, 4);
-    const r = checkTuning(narrowed, { tuning: { "8": 1 }, overrides: [], reason: "" }, { n: 1, value: 4, override: false });
+    const r = checkTuning(
+      narrowed,
+      { tuning: { "8": 1 }, overrides: [], reason: "" },
+      { n: 1, value: 4, override: false },
+    );
     expect(r.ok && r.state.tuning).toEqual({ "8": 1, "1": 1 });
   });
 

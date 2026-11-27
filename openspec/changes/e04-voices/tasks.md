@@ -10,12 +10,12 @@
 
 ## 3. Domain module
 
-- [ ] 3.1 `src/server/voices/voices.ts`: create (empty or copy), list, get, profile fields, one dimension, rule sets (add, edit, reorder, remove), references, neighbours and open decisions, texture, one language layer, texture-target rows; versioned writes with `Conflict`; limits in the lock; verify `tests/integration/voices.test.ts`
-- [ ] 3.2 `src/server/voices/versions.ts`: save version (unchanged refused, 500 limit, major/minor), history with diffs; verify integration tests incl. the spec's dimension-diff scenario
-- [ ] 3.3 Delete a voice: refused while in use (with the chapter count), cascades versions and settings; "Used in" for chapters and characters; verify integration tests
-- [ ] 3.4 `src/server/voices/chapter-style.ts`: voice in use (types allowed, voice from another book refused), settings per voice kept across switches, tuning with `checkTuning`, overrides and reason, status, reset, texture overrides; verify `tests/integration/chapter-style.test.ts`
-- [ ] 3.5 `src/server/voices/author-library.ts`: CRUD, unique names, 31 scores with reasons, limit, link stripping from voices' working copies on delete; verify `tests/integration/author-library.test.ts`
-- [ ] 3.6 `removeLanguage` strips voice layers from working copies in the same transaction (snapshots untouched) and the warning names voice layers; verify the modified book-profile integration scenario
+- [x] 3.1 `src/server/voices/voices.ts`: create (empty or copy), list, get, profile fields, one dimension, rule sets (add, edit, reorder, remove), references, neighbours and open decisions, texture, one language layer, texture-target rows; versioned writes with `Conflict`; limits in the lock; verify `tests/integration/voices.test.ts`
+- [x] 3.2 `src/server/voices/versions.ts`: save version (unchanged refused, 500 limit, major/minor), history with diffs; verify integration tests incl. the spec's dimension-diff scenario
+- [x] 3.3 Delete a voice: refused while in use (with the chapter count), cascades versions and settings; "Used in" for chapters and characters; verify integration tests
+- [x] 3.4 `src/server/voices/chapter-style.ts`: voice in use (types allowed, voice from another book refused), settings per voice kept across switches, tuning with `checkTuning`, overrides and reason, status, reset, texture overrides; verify `tests/integration/chapter-style.test.ts`
+- [x] 3.5 `src/server/voices/author-library.ts`: CRUD, unique names, 31 scores with reasons, limit, link stripping from voices' working copies on delete; verify `tests/integration/author-library.test.ts`
+- [x] 3.6 `removeLanguage` strips voice layers from working copies in the same transaction (snapshots untouched) and the warning names voice layers; verify the modified book-profile integration scenario
 
 ## 4. Pages and UI
 

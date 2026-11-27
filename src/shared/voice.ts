@@ -111,9 +111,7 @@ export const Reference = z.strictObject({
 });
 export type Reference = z.infer<typeof Reference>;
 
-const references = z
-  .array(Reference)
-  .max(VOICE_LIMITS.references, "At most 10 references");
+const references = z.array(Reference).max(VOICE_LIMITS.references, "At most 10 references");
 
 export function weightsTotal(refs: readonly { weight: number }[]): number {
   return refs.reduce((sum, r) => sum + r.weight, 0);
@@ -129,8 +127,7 @@ export const Texture = z.strictObject({
 
 /* ---------- language layers ---------- */
 
-export const OFFSET_HINT =
-  "Offsets are −1 or +1 with a reason, only on 4, 5, 6, 7 and 11";
+export const OFFSET_HINT = "Offsets are −1 or +1 with a reason, only on 4, 5, 6, 7 and 11";
 
 export const Offset = z.strictObject({
   dim: z
@@ -165,17 +162,19 @@ export const TextureTarget = z
   });
 export type TextureTarget = z.infer<typeof TextureTarget>;
 
-const unique = <T>(key: (x: T) => unknown, message: string) => (xs: T[], ctx: z.RefinementCtx) => {
-  const seen = new Set<unknown>();
-  for (const x of xs) {
-    const k = key(x);
-    if (seen.has(k)) {
-      ctx.addIssue({ code: "custom", message });
-      return;
+const unique =
+  <T>(key: (x: T) => unknown, message: string) =>
+  (xs: T[], ctx: z.RefinementCtx) => {
+    const seen = new Set<unknown>();
+    for (const x of xs) {
+      const k = key(x);
+      if (seen.has(k)) {
+        ctx.addIssue({ code: "custom", message });
+        return;
+      }
+      seen.add(k);
     }
-    seen.add(k);
-  }
-};
+  };
 
 export const Layer = z.strictObject({
   references,
@@ -379,10 +378,7 @@ export function diffVoices(a: VoiceSnapshot | null, b: VoiceSnapshot): VoiceDiff
 /* ---------- chapter tuning ---------- */
 
 /** Offsets from the voice's base, by dimension number. */
-export const Tuning = z.record(
-  z.string().regex(/^\d{1,2}$/),
-  z.number().int().min(-4).max(4),
-);
+export const Tuning = z.record(z.string().regex(/^\d{1,2}$/), z.number().int().min(-4).max(4));
 export type Tuning = z.infer<typeof Tuning>;
 
 export const TextureOverride = z
@@ -409,7 +405,8 @@ export const TUNING_REFUSAL = {
   scene: "Scene cards set this dimension; it is not tuned per chapter.",
   unset: "The voice has not set this dimension yet.",
   scale: "Values go from 1 to 5.",
-  range: "Outside the voice's range. Override it with a reason, or change the voice in Writing styles.",
+  range:
+    "Outside the voice's range. Override it with a reason, or change the voice in Writing styles.",
   reason: "Write a reason before overriding the voice's range.",
 } as const;
 export type TuningRefusal = keyof typeof TUNING_REFUSAL;
