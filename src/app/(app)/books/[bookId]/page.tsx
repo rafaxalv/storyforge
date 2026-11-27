@@ -1,7 +1,10 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { listChapterVoices } from "@/server/voices/chapter-style";
 import { getOutline, type Outline, type OutlineChapter } from "@/server/books/structure";
 import { chapterKind } from "@/shared/id-scheme";
 import { loadOr404 } from "../book-data";
+import { ChapterStyleSection } from "../_styles/chapter-style";
 import {
   ChapterForm,
   ItemButton,
@@ -71,6 +74,10 @@ export default async function ChaptersPage({
     ? outline.parts.find((p) => `part:${p.id}` === sel)
     : undefined;
   const empty = allChapters.length === 0 && outline.parts.length === 0;
+  const voiceCodes = await loadOr404((actor) => listChapterVoices(actor, bookId));
+  const styleSection = selChapter
+    ? await loadOr404((actor) => ChapterStyleSection({ actor, bookId, chapterId: selChapter.id }))
+    : null;
   const removedCount = outline.removedParts.length + outline.removedChapters.length;
 
   const chapterCells = (chapters: OutlineChapter[], label: string) =>
@@ -90,6 +97,7 @@ export default async function ChaptersPage({
               <div className="c-head">
                 <span className="pid">{c.code}</span>
                 {kind && <span className="chip">{kind}</span>}
+                {voiceCodes.get(c.id) && <span className="c-voice">{voiceCodes.get(c.id)}</span>}
                 <span className="c-tools">
                   <MoveButtons
                     bookId={bookId}
@@ -134,6 +142,7 @@ export default async function ChaptersPage({
           selChapter={selChapter}
           selPart={selPart}
           doneHref={href()}
+          styleSection={styleSection}
         />
       </aside>
 
@@ -276,6 +285,7 @@ function Panel({
   selChapter,
   selPart,
   doneHref,
+  styleSection,
 }: {
   bookId: string;
   outline: Outline;
@@ -283,6 +293,7 @@ function Panel({
   selChapter?: OutlineChapter;
   selPart?: { id: string; titles: Titles };
   doneHref: string;
+  styleSection: ReactNode;
 }) {
   const { languages } = outline;
   if (selChapter) {
@@ -313,6 +324,8 @@ function Panel({
         <p className="hint" style={{ marginTop: 12 }}>
           The code {selChapter.code} never changes; moving the chapter only changes its place.
         </p>
+        <hr className="p-sep" />
+        {styleSection}
         <hr className="p-sep" />
         <Link href={doneHref} scroll={false} className="btn">
           Done

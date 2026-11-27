@@ -11,7 +11,8 @@ import {
   type EntryView,
 } from "@/server/library/characters";
 import { listFacts } from "@/server/library/continuity";
-import { VOICE_CODE_HINT } from "@/shared/id-scheme";
+import { listVoices } from "@/server/voices/voices";
+import { SPEECH_VOICE_TYPES, VOICE_CODE_HINT } from "@/shared/id-scheme";
 import { CATEGORY_LABELS } from "@/shared/library";
 import { ItemButton, MoveButtons } from "../forms";
 import {
@@ -165,10 +166,11 @@ export async function CharactersSection({
 
   let main;
   if (selEntryItem) {
-    const [entry, outline, facts] = await Promise.all([
+    const [entry, outline, facts, voices] = await Promise.all([
       getEntry(actor, bookId, selEntryItem.id),
       getOutline(actor, bookId),
       listFacts(actor, bookId, { characterId: selEntryItem.id }),
+      listVoices(actor, bookId),
     ]);
     const siblings = index.entries.filter((e) => e.groupId === entry.groupId);
     const pos = siblings.findIndex((e) => e.id === entry.id);
@@ -180,6 +182,11 @@ export async function CharactersSection({
         groups={index.groups}
         chapters={chapters.map((c) => ({ id: c.id, code: c.code }))}
         facts={facts}
+        voices={voices.map((v) => ({
+          id: v.id,
+          code: v.code,
+          speech: SPEECH_VOICE_TYPES.includes(v.type),
+        }))}
         first={pos === 0}
         last={pos === siblings.length - 1}
         backHref={href()}
@@ -279,12 +286,14 @@ function EntryMain({
   groups,
   chapters,
   facts,
+  voices,
   first,
   last,
   backHref,
 }: {
   bookId: string;
   entry: EntryView;
+  voices: { id: string; code: string; speech: boolean }[];
   groups: Groups;
   chapters: { id: string; code: string }[];
   facts: Awaited<ReturnType<typeof listFacts>>;
@@ -295,13 +304,28 @@ function EntryMain({
   const group = groups.find((g) => g.id === entry.groupId);
   const pointed = new Set(entry.chapters.map((c) => c.id));
   const removed = entry.chapters.filter((c) => c.removed);
+  const linked = voices.find((v) => v.code === entry.speechVoiceCode);
   return (
     <>
       <div className="eyebrow">Character Bible{group ? ` · ${group.title}` : ""}</div>
       <h1>{entry.name}</h1>
       <div className="meta">
         <span className="chip">{KIND_LABEL[entry.kind]}</span>
-        {entry.speechVoiceCode && <span className="pid">{entry.speechVoiceCode}</span>}
+        {entry.speechVoiceCode &&
+          (linked ? (
+            <Link
+              className="pid"
+              href={`/books/${bookId}/styles/voices?sel=${linked.id}`}
+              data-testid="speech-voice-link"
+            >
+              {entry.speechVoiceCode}
+            </Link>
+          ) : (
+            <>
+              <span className="pid">{entry.speechVoiceCode}</span>
+              <span className="chip warn">no voice yet</span>
+            </>
+          ))}
         {entry.chapters.map((c) => (
           <span key={c.id} className={c.removed ? "pid removed" : "pid"}>
             {c.code}
@@ -354,10 +378,19 @@ function EntryMain({
               className="mono"
               maxLength={60}
               aria-describedby="entry-voice-hint"
+              list="speech-voices"
               defaultValue={entry.speechVoiceCode ?? ""}
             />
+            <datalist id="speech-voices">
+              {voices
+                .filter((v) => v.speech)
+                .map((v) => (
+                  <option key={v.id} value={v.code} />
+                ))}
+            </datalist>
             <p id="entry-voice-hint" className="hint">
-              {VOICE_CODE_HINT} Writing styles for voices come in a later version.
+              {VOICE_CODE_HINT}. Pick one of the book&apos;s speech voices, or a code for a voice
+              you will create in Writing styles.
             </p>
           </div>
           <fieldset className="field">

@@ -13,6 +13,7 @@ function Tabs({ bookId }: { bookId: string }) {
   const tabs = [
     { href: `/books/${bookId}/concept`, label: "Concept", keepPanel: false },
     { href: `/books/${bookId}/library`, label: "Library", keepPanel: true, prefix: true },
+    { href: `/books/${bookId}/styles`, label: "Writing styles", keepPanel: true, prefix: true },
     { href: `/books/${bookId}`, label: "Chapters", keepPanel: true },
     { href: `/books/${bookId}/profile`, label: "Profile", keepPanel: true },
   ];

@@ -92,6 +92,15 @@ export async function getChapterStyle(
   };
 }
 
+/** Voice codes in use per chapter of the actor's book, for the chapter cells. */
+export async function listChapterVoices(
+  actor: Actor,
+  bookId: unknown,
+): Promise<Map<string, string>> {
+  const owned = await ownedBook(actor, bookId, "chapter.style.list");
+  return chapterVoiceCodes(getDb(), owned.id);
+}
+
 /** Voice codes in use per chapter, for the chapter cells. */
 export async function chapterVoiceCodes(db: Db, bookId: string): Promise<Map<string, string>> {
   const rows = await db
